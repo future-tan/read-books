@@ -1,10 +1,8 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/reader_settings.dart';
 import '../services/reader_settings_service.dart';
+import '../services/txt_reader_service.dart';
 
 final readerSettingsServiceProvider = Provider(
   (ref) => ReaderSettingsService(),
@@ -15,14 +13,12 @@ final readerSettingsControllerProvider =
       ReaderSettingsController.new,
     );
 
-final bookContentProvider = FutureProvider.autoDispose.family<String, String>((
-  ref,
-  filePath,
-) async {
-  final bytes = await File(filePath).readAsBytes();
-  final content = utf8.decode(bytes, allowMalformed: false);
-  return content.startsWith('\uFEFF') ? content.substring(1) : content;
-});
+final txtReaderServiceProvider = Provider((ref) => TxtReaderService());
+
+final bookContentProvider = FutureProvider.autoDispose
+    .family<List<String>, String>((ref, filePath) {
+      return ref.read(txtReaderServiceProvider).loadChunks(filePath);
+    });
 
 class ReaderSettingsController extends AsyncNotifier<ReaderSettings> {
   @override

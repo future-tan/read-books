@@ -33,6 +33,7 @@ abstract final class AppTheme {
       useMaterial3: true,
       colorScheme: scheme,
       scaffoldBackgroundColor: AppColors.paper,
+      fontFamily: 'NotoSansSC',
       fontFamilyFallback: const [
         'PingFang SC',
         'Noto Sans CJK SC',

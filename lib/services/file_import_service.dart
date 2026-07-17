@@ -1,10 +1,10 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../models/book.dart';
+import 'txt_reader_service.dart';
 
 class ImportCancelledException implements Exception {}
 
@@ -16,6 +16,11 @@ class ImportException implements Exception {
 }
 
 class FileImportService {
+  FileImportService({TxtReaderService? txtReaderService})
+    : _txtReaderService = txtReaderService ?? TxtReaderService();
+
+  final TxtReaderService _txtReaderService;
+
   Future<Book> pickAndImport(List<Book> existingBooks) async {
     final result = await FilePicker.pickFiles(
       type: FileType.custom,
@@ -47,9 +52,9 @@ class FileImportService {
       throw const ImportException('该文件已经导入。');
     }
 
-    final bytes = await source.readAsBytes();
+    late final int fileSize;
     try {
-      utf8.decode(bytes, allowMalformed: false);
+      fileSize = await _txtReaderService.validateUtf8File(sourcePath);
     } on FormatException {
       throw const ImportException('暂时无法读取该文件，请使用 UTF-8 编码的 TXT 文件。');
     }
@@ -70,7 +75,7 @@ class FileImportService {
       id: id,
       name: displayName,
       filePath: localPath,
-      fileSize: bytes.length,
+      fileSize: fileSize,
       progress: 0,
       scrollOffset: 0,
       createdAt: DateTime.now(),

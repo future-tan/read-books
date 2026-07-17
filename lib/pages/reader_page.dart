@@ -140,7 +140,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
   Widget _buildReader(
     Book book,
     ReaderSettings settings,
-    AsyncValue<String> contentAsync,
+    AsyncValue<List<String>> contentAsync,
   ) {
     final isNight = settings.isNightMode;
     final background = isNight ? AppColors.night : AppColors.readingPaper;
@@ -191,19 +191,27 @@ class _ReaderPageState extends ConsumerState<ReaderPage> {
                       const Center(child: CircularProgressIndicator()),
                   error: (error, stackTrace) =>
                       _ContentError(color: foreground),
-                  data: (content) => Scrollbar(
+                  data: (chunks) => Scrollbar(
                     controller: _scrollController,
-                    child: SingleChildScrollView(
+                    child: ListView.builder(
                       controller: _scrollController,
                       padding: const EdgeInsets.fromLTRB(24, 18, 24, 80),
-                      child: SelectionArea(
-                        child: Text(
-                          content.isEmpty ? '这本书暂时没有内容。' : content,
-                          style: TextStyle(
-                            color: foreground,
-                            fontSize: settings.fontSize,
-                            height: 1.85,
-                            letterSpacing: 0.25,
+                      itemCount: chunks.isEmpty ? 1 : chunks.length,
+                      cacheExtent: 900,
+                      addAutomaticKeepAlives: false,
+                      itemBuilder: (context, index) => Padding(
+                        padding: EdgeInsets.only(
+                          bottom: index == chunks.length - 1 ? 0 : 12,
+                        ),
+                        child: SelectionArea(
+                          child: Text(
+                            chunks.isEmpty ? '这本书暂时没有内容。' : chunks[index],
+                            style: TextStyle(
+                              color: foreground,
+                              fontSize: settings.fontSize,
+                              height: 1.85,
+                              letterSpacing: 0.25,
+                            ),
                           ),
                         ),
                       ),

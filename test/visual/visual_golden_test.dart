@@ -1,0 +1,120 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:novel_reader/app/theme.dart';
+import 'package:novel_reader/models/book.dart';
+import 'package:novel_reader/pages/bookshelf_page.dart';
+import 'package:novel_reader/pages/reader_page.dart';
+import 'package:novel_reader/providers/bookshelf_provider.dart';
+import 'package:novel_reader/providers/reader_settings_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  final now = DateTime(2026, 7, 17, 15, 30);
+  final books = [
+    _book('1', '长安十二时辰', 1, 0.62, now),
+    _book('2', '人间失格', 2, 0.24, now.subtract(const Duration(hours: 2))),
+    _book('3', '雪中悍刀行', 3, 0.08, now.subtract(const Duration(days: 1))),
+    _book('4', '月亮与六便士', 4, 0.41, now.subtract(const Duration(days: 3))),
+  ];
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  testWidgets('bookshelf mobile visual', (tester) async {
+    await _setMobileViewport(tester);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          bookshelfControllerProvider.overrideWith(
+            () => _PreviewBookshelfController(books),
+          ),
+        ],
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          home: const BookshelfPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/bookshelf-mobile.png'),
+    );
+  });
+
+  testWidgets('reader mobile visual uses lazy text chunks', (tester) async {
+    await _setMobileViewport(tester);
+    final readerBook = books.first.copyWith(
+      filePath: '/preview/reader.txt',
+      progress: 0,
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          bookshelfControllerProvider.overrideWith(
+            () => _PreviewBookshelfController([readerBook]),
+          ),
+          bookContentProvider.overrideWith(
+            (ref, filePath) async => List.filled(
+              12,
+              '雨落在长安城的青石板上，细密得像一层薄雾。檐角的灯笼被风吹得轻轻摇晃，光影在巷口缓慢移动。\n\n',
+            ),
+          ),
+        ],
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          home: const ReaderPage(bookId: '1'),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(seconds: 1));
+
+    await expectLater(
+      find.byType(Scaffold),
+      matchesGoldenFile('goldens/reader-mobile.png'),
+    );
+  });
+}
+
+Book _book(
+  String id,
+  String name,
+  int coverIndex,
+  double progress,
+  DateTime lastReadAt,
+) {
+  return Book(
+    id: id,
+    name: name,
+    filePath: '/preview/$id.txt',
+    fileSize: 3 * 1024 * 1024,
+    progress: progress,
+    scrollOffset: 0,
+    createdAt: DateTime(2026, 7, 1),
+    lastReadAt: lastReadAt,
+    coverIndex: coverIndex,
+  );
+}
+
+Future<void> _setMobileViewport(WidgetTester tester) async {
+  tester.view.devicePixelRatio = 3;
+  tester.view.physicalSize = const Size(1170, 2532);
+  addTearDown(tester.view.reset);
+}
+
+class _PreviewBookshelfController extends BookshelfController {
+  _PreviewBookshelfController(this.books);
+
+  final List<Book> books;
+
+  @override
+  Future<List<Book>> build() async => books;
+}
