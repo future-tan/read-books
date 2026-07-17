@@ -3,10 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:novel_reader/app/theme.dart';
 import 'package:novel_reader/models/book.dart';
+import 'package:novel_reader/models/chapter.dart';
+import 'package:novel_reader/models/reading_progress.dart';
 import 'package:novel_reader/pages/bookshelf_page.dart';
 import 'package:novel_reader/pages/reader_page.dart';
 import 'package:novel_reader/providers/bookshelf_provider.dart';
-import 'package:novel_reader/providers/reader_settings_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -51,6 +52,18 @@ void main() {
     final readerBook = books.first.copyWith(
       filePath: '/preview/reader.txt',
       progress: 0,
+      encoding: 'utf-8',
+      totalCharacters: 24000,
+      totalChapters: 1,
+      parseStatus: BookParseStatus.ready,
+    );
+    const chapter = BookChapter(
+      id: 1,
+      bookId: '1',
+      chapterIndex: 0,
+      title: '第一章 长街夜雨',
+      startOffset: 0,
+      endOffset: 24000,
     );
 
     await tester.pumpWidget(
@@ -59,8 +72,15 @@ void main() {
           bookshelfControllerProvider.overrideWith(
             () => _PreviewBookshelfController([readerBook]),
           ),
-          bookContentProvider.overrideWith(
-            (ref, filePath) async => List.filled(
+          bookChaptersProvider.overrideWith((ref, bookId) async => [chapter]),
+          readingProgressProvider.overrideWith(
+            (ref, bookId) async => ReadingProgress(
+              bookId: bookId,
+              updatedAt: DateTime(2026, 7, 17),
+            ),
+          ),
+          chapterContentProvider.overrideWith(
+            (ref, request) async => List.filled(
               12,
               '雨落在长安城的青石板上，细密得像一层薄雾。檐角的灯笼被风吹得轻轻摇晃，光影在巷口缓慢移动。\n\n',
             ),

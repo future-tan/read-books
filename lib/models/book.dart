@@ -8,6 +8,11 @@ class Book {
     required this.scrollOffset,
     required this.createdAt,
     required this.coverIndex,
+    this.encoding = 'unknown',
+    this.totalCharacters = 0,
+    this.totalChapters = 0,
+    this.parseStatus = BookParseStatus.pending,
+    this.parseError,
     this.lastReadAt,
   });
 
@@ -20,6 +25,13 @@ class Book {
   final DateTime createdAt;
   final DateTime? lastReadAt;
   final int coverIndex;
+  final String encoding;
+  final int totalCharacters;
+  final int totalChapters;
+  final BookParseStatus parseStatus;
+  final String? parseError;
+
+  bool get isReady => parseStatus == BookParseStatus.ready;
 
   Book copyWith({
     String? id,
@@ -31,6 +43,12 @@ class Book {
     DateTime? createdAt,
     DateTime? lastReadAt,
     int? coverIndex,
+    String? encoding,
+    int? totalCharacters,
+    int? totalChapters,
+    BookParseStatus? parseStatus,
+    String? parseError,
+    bool clearParseError = false,
   }) {
     return Book(
       id: id ?? this.id,
@@ -42,6 +60,11 @@ class Book {
       createdAt: createdAt ?? this.createdAt,
       lastReadAt: lastReadAt ?? this.lastReadAt,
       coverIndex: coverIndex ?? this.coverIndex,
+      encoding: encoding ?? this.encoding,
+      totalCharacters: totalCharacters ?? this.totalCharacters,
+      totalChapters: totalChapters ?? this.totalChapters,
+      parseStatus: parseStatus ?? this.parseStatus,
+      parseError: clearParseError ? null : parseError ?? this.parseError,
     );
   }
 
@@ -55,6 +78,11 @@ class Book {
     'createdAt': createdAt.toIso8601String(),
     'lastReadAt': lastReadAt?.toIso8601String(),
     'coverIndex': coverIndex,
+    'encoding': encoding,
+    'totalCharacters': totalCharacters,
+    'totalChapters': totalChapters,
+    'parseStatus': parseStatus.name,
+    'parseError': parseError,
   };
 
   factory Book.fromJson(Map<String, Object?> json) {
@@ -70,6 +98,16 @@ class Book {
           ? null
           : DateTime.parse(json['lastReadAt']! as String),
       coverIndex: (json['coverIndex'] as int?) ?? 1,
+      encoding: (json['encoding'] as String?) ?? 'unknown',
+      totalCharacters: (json['totalCharacters'] as int?) ?? 0,
+      totalChapters: (json['totalChapters'] as int?) ?? 0,
+      parseStatus: BookParseStatus.values.firstWhere(
+        (status) => status.name == json['parseStatus'],
+        orElse: () => BookParseStatus.pending,
+      ),
+      parseError: json['parseError'] as String?,
     );
   }
 }
+
+enum BookParseStatus { pending, parsing, ready, failed }

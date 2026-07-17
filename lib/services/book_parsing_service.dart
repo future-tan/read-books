@@ -1,0 +1,93 @@
+import 'dart:io';
+import 'dart:isolate';
+
+import '../models/chapter.dart';
+import 'chapter_parser.dart';
+import 'text_encoding_service.dart';
+import 'txt_reader_service.dart';
+
+class BookParseResult {
+  const BookParseResult({
+    required this.encoding,
+    required this.totalCharacters,
+    required this.chapters,
+  });
+
+  final TextEncoding encoding;
+  final int totalCharacters;
+  final List<ParsedChapter> chapters;
+}
+
+class BookParsingService {
+  Future<BookParseResult> parse(
+    String filePath, {
+    TextEncoding forcedEncoding = TextEncoding.unknown,
+  }) {
+    return Isolate.run(() async {
+      final bytes = await File(filePath).readAsBytes();
+      final decoded = decodeTextBytes(bytes, forcedEncoding: forcedEncoding);
+      await _writeUtf16Cache(filePath, decoded.text);
+      return BookParseResult(
+        encoding: decoded.encoding,
+        totalCharacters: decoded.text.length,
+        chapters: parseChapters(decoded.text),
+      );
+    });
+  }
+
+  Future<List<String>> loadChapter({
+    required String filePath,
+    required TextEncoding encoding,
+    required int startOffset,
+    required int endOffset,
+  }) {
+    return Isolate.run(() async {
+      final cache = File(_cachePath(filePath));
+      if (await cache.exists()) {
+        final safeStart = startOffset.clamp(0, endOffset);
+        final length = (endOffset - safeStart).clamp(0, endOffset);
+        final handle = await cache.open();
+        try {
+          await handle.setPosition(safeStart * 2);
+          final bytes = await handle.read(length * 2);
+          final units = <int>[];
+          for (var index = 0; index + 1 < bytes.length; index += 2) {
+            units.add(bytes[index] | (bytes[index + 1] << 8));
+          }
+          return splitTextIntoChunks(String.fromCharCodes(units));
+        } finally {
+          await handle.close();
+        }
+      }
+      final bytes = await File(filePath).readAsBytes();
+      final decoded = decodeTextBytes(bytes, forcedEncoding: encoding).text;
+      final safeStart = startOffset.clamp(0, decoded.length);
+      final safeEnd = endOffset.clamp(safeStart, decoded.length);
+      return splitTextIntoChunks(decoded.substring(safeStart, safeEnd));
+    });
+  }
+}
+
+String _cachePath(String filePath) => '$filePath.utf16cache';
+
+Future<void> _writeUtf16Cache(String filePath, String text) async {
+  final cache = File(_cachePath(filePath));
+  final handle = await cache.open(mode: FileMode.write);
+  try {
+    const unitsPerWrite = 8192;
+    for (var start = 0; start < text.length; start += unitsPerWrite) {
+      final end = (start + unitsPerWrite).clamp(0, text.length);
+      final bytes = <int>[];
+      for (var index = start; index < end; index++) {
+        final unit = text.codeUnitAt(index);
+        bytes
+          ..add(unit & 0xFF)
+          ..add(unit >> 8);
+      }
+      await handle.writeFrom(bytes);
+    }
+    await handle.flush();
+  } finally {
+    await handle.close();
+  }
+}

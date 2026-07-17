@@ -10,11 +10,13 @@ class BookItem extends StatelessWidget {
     required this.book,
     required this.onTap,
     required this.onDelete,
+    required this.onDetails,
   });
 
   final Book book;
   final VoidCallback onTap;
   final VoidCallback onDelete;
+  final VoidCallback onDetails;
 
   @override
   Widget build(BuildContext context) {
@@ -67,9 +69,20 @@ class BookItem extends StatelessWidget {
                             color: Colors.white,
                           ),
                           onSelected: (value) {
+                            if (value == 'details') onDetails();
                             if (value == 'delete') onDelete();
                           },
                           itemBuilder: (context) => const [
+                            PopupMenuItem(
+                              value: 'details',
+                              child: Row(
+                                children: [
+                                  Icon(Icons.info_outline_rounded),
+                                  SizedBox(width: 10),
+                                  Text('书籍详情'),
+                                ],
+                              ),
+                            ),
                             PopupMenuItem(
                               value: 'delete',
                               child: Row(
@@ -99,7 +112,9 @@ class BookItem extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Text(
-                  'TXT · ${formatFileSize(book.fileSize)}',
+                  book.parseStatus == BookParseStatus.parsing
+                      ? '正在生成目录…'
+                      : 'TXT · ${formatFileSize(book.fileSize)} · ${book.totalChapters}章',
                   maxLines: 1,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),

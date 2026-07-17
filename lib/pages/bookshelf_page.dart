@@ -158,6 +158,7 @@ class _BookshelfPageState extends ConsumerState<BookshelfPage> {
                         return BookItem(
                           book: book,
                           onTap: () => context.push('/reader/${book.id}'),
+                          onDetails: () => context.push('/book/${book.id}'),
                           onDelete: () => _confirmDelete(book),
                         );
                       }, childCount: filtered.length),
