@@ -43,6 +43,7 @@ class BookRepository {
                 lastReadAt: Value(book.lastReadAt),
                 coverIndex: Value(book.coverIndex),
                 parseStatus: const Value('pending'),
+                fileType: const Value('txt'),
               ),
               mode: InsertMode.insertOrIgnore,
             );
@@ -112,6 +113,11 @@ class BookRepository {
               coverIndex: Value(book.coverIndex),
               parseStatus: Value(book.parseStatus.name),
               parseError: Value(book.parseError),
+              fileType: Value(book.fileType.name),
+              author: Value(book.author),
+              coverPath: Value(book.coverPath),
+              description: Value(book.description),
+              language: Value(book.language),
             ),
           );
       await database
@@ -218,6 +224,8 @@ class BookRepository {
             chapterProgress: Value(progress.chapterProgress.clamp(0, 1)),
             bookProgress: Value(progress.bookProgress.clamp(0, 1)),
             scrollOffset: Value(progress.scrollOffset),
+            chapterHref: Value(progress.chapterHref),
+            epubCfi: Value(progress.epubCfi),
             updatedAt: progress.updatedAt,
           ),
         );
@@ -255,6 +263,11 @@ class BookRepository {
         orElse: () => BookParseStatus.pending,
       ),
       parseError: row.parseError,
+      fileType: BookFileType.fromId(row.fileType),
+      author: row.author,
+      coverPath: row.coverPath,
+      description: row.description,
+      language: row.language,
     );
   }
 
@@ -266,6 +279,8 @@ class BookRepository {
     chapterProgress: row.chapterProgress,
     bookProgress: row.bookProgress,
     scrollOffset: row.scrollOffset,
+    chapterHref: row.chapterHref,
+    epubCfi: row.epubCfi,
     updatedAt: row.updatedAt,
   );
 }

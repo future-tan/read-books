@@ -141,6 +141,60 @@ class $BooksTable extends Books with TableInfo<$BooksTable, BookRecord> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _fileTypeMeta = const VerificationMeta(
+    'fileType',
+  );
+  @override
+  late final GeneratedColumn<String> fileType = GeneratedColumn<String>(
+    'file_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('txt'),
+  );
+  static const VerificationMeta _authorMeta = const VerificationMeta('author');
+  @override
+  late final GeneratedColumn<String> author = GeneratedColumn<String>(
+    'author',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _coverPathMeta = const VerificationMeta(
+    'coverPath',
+  );
+  @override
+  late final GeneratedColumn<String> coverPath = GeneratedColumn<String>(
+    'cover_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _languageMeta = const VerificationMeta(
+    'language',
+  );
+  @override
+  late final GeneratedColumn<String> language = GeneratedColumn<String>(
+    'language',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -155,6 +209,11 @@ class $BooksTable extends Books with TableInfo<$BooksTable, BookRecord> {
     coverIndex,
     parseStatus,
     parseError,
+    fileType,
+    author,
+    coverPath,
+    description,
+    language,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -259,6 +318,39 @@ class $BooksTable extends Books with TableInfo<$BooksTable, BookRecord> {
         parseError.isAcceptableOrUnknown(data['parse_error']!, _parseErrorMeta),
       );
     }
+    if (data.containsKey('file_type')) {
+      context.handle(
+        _fileTypeMeta,
+        fileType.isAcceptableOrUnknown(data['file_type']!, _fileTypeMeta),
+      );
+    }
+    if (data.containsKey('author')) {
+      context.handle(
+        _authorMeta,
+        author.isAcceptableOrUnknown(data['author']!, _authorMeta),
+      );
+    }
+    if (data.containsKey('cover_path')) {
+      context.handle(
+        _coverPathMeta,
+        coverPath.isAcceptableOrUnknown(data['cover_path']!, _coverPathMeta),
+      );
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('language')) {
+      context.handle(
+        _languageMeta,
+        language.isAcceptableOrUnknown(data['language']!, _languageMeta),
+      );
+    }
     return context;
   }
 
@@ -316,6 +408,26 @@ class $BooksTable extends Books with TableInfo<$BooksTable, BookRecord> {
         DriftSqlType.string,
         data['${effectivePrefix}parse_error'],
       ),
+      fileType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}file_type'],
+      )!,
+      author: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}author'],
+      ),
+      coverPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cover_path'],
+      ),
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      ),
+      language: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}language'],
+      ),
     );
   }
 
@@ -338,6 +450,11 @@ class BookRecord extends DataClass implements Insertable<BookRecord> {
   final int coverIndex;
   final String parseStatus;
   final String? parseError;
+  final String fileType;
+  final String? author;
+  final String? coverPath;
+  final String? description;
+  final String? language;
   const BookRecord({
     required this.id,
     required this.name,
@@ -351,6 +468,11 @@ class BookRecord extends DataClass implements Insertable<BookRecord> {
     required this.coverIndex,
     required this.parseStatus,
     this.parseError,
+    required this.fileType,
+    this.author,
+    this.coverPath,
+    this.description,
+    this.language,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -370,6 +492,19 @@ class BookRecord extends DataClass implements Insertable<BookRecord> {
     map['parse_status'] = Variable<String>(parseStatus);
     if (!nullToAbsent || parseError != null) {
       map['parse_error'] = Variable<String>(parseError);
+    }
+    map['file_type'] = Variable<String>(fileType);
+    if (!nullToAbsent || author != null) {
+      map['author'] = Variable<String>(author);
+    }
+    if (!nullToAbsent || coverPath != null) {
+      map['cover_path'] = Variable<String>(coverPath);
+    }
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<String>(description);
+    }
+    if (!nullToAbsent || language != null) {
+      map['language'] = Variable<String>(language);
     }
     return map;
   }
@@ -392,6 +527,19 @@ class BookRecord extends DataClass implements Insertable<BookRecord> {
       parseError: parseError == null && nullToAbsent
           ? const Value.absent()
           : Value(parseError),
+      fileType: Value(fileType),
+      author: author == null && nullToAbsent
+          ? const Value.absent()
+          : Value(author),
+      coverPath: coverPath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(coverPath),
+      description: description == null && nullToAbsent
+          ? const Value.absent()
+          : Value(description),
+      language: language == null && nullToAbsent
+          ? const Value.absent()
+          : Value(language),
     );
   }
 
@@ -413,6 +561,11 @@ class BookRecord extends DataClass implements Insertable<BookRecord> {
       coverIndex: serializer.fromJson<int>(json['coverIndex']),
       parseStatus: serializer.fromJson<String>(json['parseStatus']),
       parseError: serializer.fromJson<String?>(json['parseError']),
+      fileType: serializer.fromJson<String>(json['fileType']),
+      author: serializer.fromJson<String?>(json['author']),
+      coverPath: serializer.fromJson<String?>(json['coverPath']),
+      description: serializer.fromJson<String?>(json['description']),
+      language: serializer.fromJson<String?>(json['language']),
     );
   }
   @override
@@ -431,6 +584,11 @@ class BookRecord extends DataClass implements Insertable<BookRecord> {
       'coverIndex': serializer.toJson<int>(coverIndex),
       'parseStatus': serializer.toJson<String>(parseStatus),
       'parseError': serializer.toJson<String?>(parseError),
+      'fileType': serializer.toJson<String>(fileType),
+      'author': serializer.toJson<String?>(author),
+      'coverPath': serializer.toJson<String?>(coverPath),
+      'description': serializer.toJson<String?>(description),
+      'language': serializer.toJson<String?>(language),
     };
   }
 
@@ -447,6 +605,11 @@ class BookRecord extends DataClass implements Insertable<BookRecord> {
     int? coverIndex,
     String? parseStatus,
     Value<String?> parseError = const Value.absent(),
+    String? fileType,
+    Value<String?> author = const Value.absent(),
+    Value<String?> coverPath = const Value.absent(),
+    Value<String?> description = const Value.absent(),
+    Value<String?> language = const Value.absent(),
   }) => BookRecord(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -460,6 +623,11 @@ class BookRecord extends DataClass implements Insertable<BookRecord> {
     coverIndex: coverIndex ?? this.coverIndex,
     parseStatus: parseStatus ?? this.parseStatus,
     parseError: parseError.present ? parseError.value : this.parseError,
+    fileType: fileType ?? this.fileType,
+    author: author.present ? author.value : this.author,
+    coverPath: coverPath.present ? coverPath.value : this.coverPath,
+    description: description.present ? description.value : this.description,
+    language: language.present ? language.value : this.language,
   );
   BookRecord copyWithCompanion(BooksCompanion data) {
     return BookRecord(
@@ -487,6 +655,13 @@ class BookRecord extends DataClass implements Insertable<BookRecord> {
       parseError: data.parseError.present
           ? data.parseError.value
           : this.parseError,
+      fileType: data.fileType.present ? data.fileType.value : this.fileType,
+      author: data.author.present ? data.author.value : this.author,
+      coverPath: data.coverPath.present ? data.coverPath.value : this.coverPath,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      language: data.language.present ? data.language.value : this.language,
     );
   }
 
@@ -504,7 +679,12 @@ class BookRecord extends DataClass implements Insertable<BookRecord> {
           ..write('lastReadAt: $lastReadAt, ')
           ..write('coverIndex: $coverIndex, ')
           ..write('parseStatus: $parseStatus, ')
-          ..write('parseError: $parseError')
+          ..write('parseError: $parseError, ')
+          ..write('fileType: $fileType, ')
+          ..write('author: $author, ')
+          ..write('coverPath: $coverPath, ')
+          ..write('description: $description, ')
+          ..write('language: $language')
           ..write(')'))
         .toString();
   }
@@ -523,6 +703,11 @@ class BookRecord extends DataClass implements Insertable<BookRecord> {
     coverIndex,
     parseStatus,
     parseError,
+    fileType,
+    author,
+    coverPath,
+    description,
+    language,
   );
   @override
   bool operator ==(Object other) =>
@@ -539,7 +724,12 @@ class BookRecord extends DataClass implements Insertable<BookRecord> {
           other.lastReadAt == this.lastReadAt &&
           other.coverIndex == this.coverIndex &&
           other.parseStatus == this.parseStatus &&
-          other.parseError == this.parseError);
+          other.parseError == this.parseError &&
+          other.fileType == this.fileType &&
+          other.author == this.author &&
+          other.coverPath == this.coverPath &&
+          other.description == this.description &&
+          other.language == this.language);
 }
 
 class BooksCompanion extends UpdateCompanion<BookRecord> {
@@ -555,6 +745,11 @@ class BooksCompanion extends UpdateCompanion<BookRecord> {
   final Value<int> coverIndex;
   final Value<String> parseStatus;
   final Value<String?> parseError;
+  final Value<String> fileType;
+  final Value<String?> author;
+  final Value<String?> coverPath;
+  final Value<String?> description;
+  final Value<String?> language;
   final Value<int> rowid;
   const BooksCompanion({
     this.id = const Value.absent(),
@@ -569,6 +764,11 @@ class BooksCompanion extends UpdateCompanion<BookRecord> {
     this.coverIndex = const Value.absent(),
     this.parseStatus = const Value.absent(),
     this.parseError = const Value.absent(),
+    this.fileType = const Value.absent(),
+    this.author = const Value.absent(),
+    this.coverPath = const Value.absent(),
+    this.description = const Value.absent(),
+    this.language = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   BooksCompanion.insert({
@@ -584,6 +784,11 @@ class BooksCompanion extends UpdateCompanion<BookRecord> {
     this.coverIndex = const Value.absent(),
     this.parseStatus = const Value.absent(),
     this.parseError = const Value.absent(),
+    this.fileType = const Value.absent(),
+    this.author = const Value.absent(),
+    this.coverPath = const Value.absent(),
+    this.description = const Value.absent(),
+    this.language = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name),
@@ -603,6 +808,11 @@ class BooksCompanion extends UpdateCompanion<BookRecord> {
     Expression<int>? coverIndex,
     Expression<String>? parseStatus,
     Expression<String>? parseError,
+    Expression<String>? fileType,
+    Expression<String>? author,
+    Expression<String>? coverPath,
+    Expression<String>? description,
+    Expression<String>? language,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -618,6 +828,11 @@ class BooksCompanion extends UpdateCompanion<BookRecord> {
       if (coverIndex != null) 'cover_index': coverIndex,
       if (parseStatus != null) 'parse_status': parseStatus,
       if (parseError != null) 'parse_error': parseError,
+      if (fileType != null) 'file_type': fileType,
+      if (author != null) 'author': author,
+      if (coverPath != null) 'cover_path': coverPath,
+      if (description != null) 'description': description,
+      if (language != null) 'language': language,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -635,6 +850,11 @@ class BooksCompanion extends UpdateCompanion<BookRecord> {
     Value<int>? coverIndex,
     Value<String>? parseStatus,
     Value<String?>? parseError,
+    Value<String>? fileType,
+    Value<String?>? author,
+    Value<String?>? coverPath,
+    Value<String?>? description,
+    Value<String?>? language,
     Value<int>? rowid,
   }) {
     return BooksCompanion(
@@ -650,6 +870,11 @@ class BooksCompanion extends UpdateCompanion<BookRecord> {
       coverIndex: coverIndex ?? this.coverIndex,
       parseStatus: parseStatus ?? this.parseStatus,
       parseError: parseError ?? this.parseError,
+      fileType: fileType ?? this.fileType,
+      author: author ?? this.author,
+      coverPath: coverPath ?? this.coverPath,
+      description: description ?? this.description,
+      language: language ?? this.language,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -693,6 +918,21 @@ class BooksCompanion extends UpdateCompanion<BookRecord> {
     if (parseError.present) {
       map['parse_error'] = Variable<String>(parseError.value);
     }
+    if (fileType.present) {
+      map['file_type'] = Variable<String>(fileType.value);
+    }
+    if (author.present) {
+      map['author'] = Variable<String>(author.value);
+    }
+    if (coverPath.present) {
+      map['cover_path'] = Variable<String>(coverPath.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (language.present) {
+      map['language'] = Variable<String>(language.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -714,6 +954,11 @@ class BooksCompanion extends UpdateCompanion<BookRecord> {
           ..write('coverIndex: $coverIndex, ')
           ..write('parseStatus: $parseStatus, ')
           ..write('parseError: $parseError, ')
+          ..write('fileType: $fileType, ')
+          ..write('author: $author, ')
+          ..write('coverPath: $coverPath, ')
+          ..write('description: $description, ')
+          ..write('language: $language, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -793,6 +1038,28 @@ class $ChaptersTable extends Chapters
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _sourceHrefMeta = const VerificationMeta(
+    'sourceHref',
+  );
+  @override
+  late final GeneratedColumn<String> sourceHref = GeneratedColumn<String>(
+    'source_href',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _epubCfiMeta = const VerificationMeta(
+    'epubCfi',
+  );
+  @override
+  late final GeneratedColumn<String> epubCfi = GeneratedColumn<String>(
+    'epub_cfi',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -801,6 +1068,8 @@ class $ChaptersTable extends Chapters
     title,
     startOffset,
     endOffset,
+    sourceHref,
+    epubCfi,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -863,6 +1132,18 @@ class $ChaptersTable extends Chapters
     } else if (isInserting) {
       context.missing(_endOffsetMeta);
     }
+    if (data.containsKey('source_href')) {
+      context.handle(
+        _sourceHrefMeta,
+        sourceHref.isAcceptableOrUnknown(data['source_href']!, _sourceHrefMeta),
+      );
+    }
+    if (data.containsKey('epub_cfi')) {
+      context.handle(
+        _epubCfiMeta,
+        epubCfi.isAcceptableOrUnknown(data['epub_cfi']!, _epubCfiMeta),
+      );
+    }
     return context;
   }
 
@@ -900,6 +1181,14 @@ class $ChaptersTable extends Chapters
         DriftSqlType.int,
         data['${effectivePrefix}end_offset'],
       )!,
+      sourceHref: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_href'],
+      ),
+      epubCfi: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}epub_cfi'],
+      ),
     );
   }
 
@@ -916,6 +1205,8 @@ class ChapterRecord extends DataClass implements Insertable<ChapterRecord> {
   final String title;
   final int startOffset;
   final int endOffset;
+  final String? sourceHref;
+  final String? epubCfi;
   const ChapterRecord({
     required this.id,
     required this.bookId,
@@ -923,6 +1214,8 @@ class ChapterRecord extends DataClass implements Insertable<ChapterRecord> {
     required this.title,
     required this.startOffset,
     required this.endOffset,
+    this.sourceHref,
+    this.epubCfi,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -933,6 +1226,12 @@ class ChapterRecord extends DataClass implements Insertable<ChapterRecord> {
     map['title'] = Variable<String>(title);
     map['start_offset'] = Variable<int>(startOffset);
     map['end_offset'] = Variable<int>(endOffset);
+    if (!nullToAbsent || sourceHref != null) {
+      map['source_href'] = Variable<String>(sourceHref);
+    }
+    if (!nullToAbsent || epubCfi != null) {
+      map['epub_cfi'] = Variable<String>(epubCfi);
+    }
     return map;
   }
 
@@ -944,6 +1243,12 @@ class ChapterRecord extends DataClass implements Insertable<ChapterRecord> {
       title: Value(title),
       startOffset: Value(startOffset),
       endOffset: Value(endOffset),
+      sourceHref: sourceHref == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceHref),
+      epubCfi: epubCfi == null && nullToAbsent
+          ? const Value.absent()
+          : Value(epubCfi),
     );
   }
 
@@ -959,6 +1264,8 @@ class ChapterRecord extends DataClass implements Insertable<ChapterRecord> {
       title: serializer.fromJson<String>(json['title']),
       startOffset: serializer.fromJson<int>(json['startOffset']),
       endOffset: serializer.fromJson<int>(json['endOffset']),
+      sourceHref: serializer.fromJson<String?>(json['sourceHref']),
+      epubCfi: serializer.fromJson<String?>(json['epubCfi']),
     );
   }
   @override
@@ -971,6 +1278,8 @@ class ChapterRecord extends DataClass implements Insertable<ChapterRecord> {
       'title': serializer.toJson<String>(title),
       'startOffset': serializer.toJson<int>(startOffset),
       'endOffset': serializer.toJson<int>(endOffset),
+      'sourceHref': serializer.toJson<String?>(sourceHref),
+      'epubCfi': serializer.toJson<String?>(epubCfi),
     };
   }
 
@@ -981,6 +1290,8 @@ class ChapterRecord extends DataClass implements Insertable<ChapterRecord> {
     String? title,
     int? startOffset,
     int? endOffset,
+    Value<String?> sourceHref = const Value.absent(),
+    Value<String?> epubCfi = const Value.absent(),
   }) => ChapterRecord(
     id: id ?? this.id,
     bookId: bookId ?? this.bookId,
@@ -988,6 +1299,8 @@ class ChapterRecord extends DataClass implements Insertable<ChapterRecord> {
     title: title ?? this.title,
     startOffset: startOffset ?? this.startOffset,
     endOffset: endOffset ?? this.endOffset,
+    sourceHref: sourceHref.present ? sourceHref.value : this.sourceHref,
+    epubCfi: epubCfi.present ? epubCfi.value : this.epubCfi,
   );
   ChapterRecord copyWithCompanion(ChaptersCompanion data) {
     return ChapterRecord(
@@ -1001,6 +1314,10 @@ class ChapterRecord extends DataClass implements Insertable<ChapterRecord> {
           ? data.startOffset.value
           : this.startOffset,
       endOffset: data.endOffset.present ? data.endOffset.value : this.endOffset,
+      sourceHref: data.sourceHref.present
+          ? data.sourceHref.value
+          : this.sourceHref,
+      epubCfi: data.epubCfi.present ? data.epubCfi.value : this.epubCfi,
     );
   }
 
@@ -1012,14 +1329,24 @@ class ChapterRecord extends DataClass implements Insertable<ChapterRecord> {
           ..write('chapterIndex: $chapterIndex, ')
           ..write('title: $title, ')
           ..write('startOffset: $startOffset, ')
-          ..write('endOffset: $endOffset')
+          ..write('endOffset: $endOffset, ')
+          ..write('sourceHref: $sourceHref, ')
+          ..write('epubCfi: $epubCfi')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, bookId, chapterIndex, title, startOffset, endOffset);
+  int get hashCode => Object.hash(
+    id,
+    bookId,
+    chapterIndex,
+    title,
+    startOffset,
+    endOffset,
+    sourceHref,
+    epubCfi,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1029,7 +1356,9 @@ class ChapterRecord extends DataClass implements Insertable<ChapterRecord> {
           other.chapterIndex == this.chapterIndex &&
           other.title == this.title &&
           other.startOffset == this.startOffset &&
-          other.endOffset == this.endOffset);
+          other.endOffset == this.endOffset &&
+          other.sourceHref == this.sourceHref &&
+          other.epubCfi == this.epubCfi);
 }
 
 class ChaptersCompanion extends UpdateCompanion<ChapterRecord> {
@@ -1039,6 +1368,8 @@ class ChaptersCompanion extends UpdateCompanion<ChapterRecord> {
   final Value<String> title;
   final Value<int> startOffset;
   final Value<int> endOffset;
+  final Value<String?> sourceHref;
+  final Value<String?> epubCfi;
   const ChaptersCompanion({
     this.id = const Value.absent(),
     this.bookId = const Value.absent(),
@@ -1046,6 +1377,8 @@ class ChaptersCompanion extends UpdateCompanion<ChapterRecord> {
     this.title = const Value.absent(),
     this.startOffset = const Value.absent(),
     this.endOffset = const Value.absent(),
+    this.sourceHref = const Value.absent(),
+    this.epubCfi = const Value.absent(),
   });
   ChaptersCompanion.insert({
     this.id = const Value.absent(),
@@ -1054,6 +1387,8 @@ class ChaptersCompanion extends UpdateCompanion<ChapterRecord> {
     required String title,
     required int startOffset,
     required int endOffset,
+    this.sourceHref = const Value.absent(),
+    this.epubCfi = const Value.absent(),
   }) : bookId = Value(bookId),
        chapterIndex = Value(chapterIndex),
        title = Value(title),
@@ -1066,6 +1401,8 @@ class ChaptersCompanion extends UpdateCompanion<ChapterRecord> {
     Expression<String>? title,
     Expression<int>? startOffset,
     Expression<int>? endOffset,
+    Expression<String>? sourceHref,
+    Expression<String>? epubCfi,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1074,6 +1411,8 @@ class ChaptersCompanion extends UpdateCompanion<ChapterRecord> {
       if (title != null) 'title': title,
       if (startOffset != null) 'start_offset': startOffset,
       if (endOffset != null) 'end_offset': endOffset,
+      if (sourceHref != null) 'source_href': sourceHref,
+      if (epubCfi != null) 'epub_cfi': epubCfi,
     });
   }
 
@@ -1084,6 +1423,8 @@ class ChaptersCompanion extends UpdateCompanion<ChapterRecord> {
     Value<String>? title,
     Value<int>? startOffset,
     Value<int>? endOffset,
+    Value<String?>? sourceHref,
+    Value<String?>? epubCfi,
   }) {
     return ChaptersCompanion(
       id: id ?? this.id,
@@ -1092,6 +1433,8 @@ class ChaptersCompanion extends UpdateCompanion<ChapterRecord> {
       title: title ?? this.title,
       startOffset: startOffset ?? this.startOffset,
       endOffset: endOffset ?? this.endOffset,
+      sourceHref: sourceHref ?? this.sourceHref,
+      epubCfi: epubCfi ?? this.epubCfi,
     );
   }
 
@@ -1116,6 +1459,12 @@ class ChaptersCompanion extends UpdateCompanion<ChapterRecord> {
     if (endOffset.present) {
       map['end_offset'] = Variable<int>(endOffset.value);
     }
+    if (sourceHref.present) {
+      map['source_href'] = Variable<String>(sourceHref.value);
+    }
+    if (epubCfi.present) {
+      map['epub_cfi'] = Variable<String>(epubCfi.value);
+    }
     return map;
   }
 
@@ -1127,7 +1476,9 @@ class ChaptersCompanion extends UpdateCompanion<ChapterRecord> {
           ..write('chapterIndex: $chapterIndex, ')
           ..write('title: $title, ')
           ..write('startOffset: $startOffset, ')
-          ..write('endOffset: $endOffset')
+          ..write('endOffset: $endOffset, ')
+          ..write('sourceHref: $sourceHref, ')
+          ..write('epubCfi: $epubCfi')
           ..write(')'))
         .toString();
   }
@@ -1225,6 +1576,28 @@ class $ReadingProgressEntriesTable extends ReadingProgressEntries
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _chapterHrefMeta = const VerificationMeta(
+    'chapterHref',
+  );
+  @override
+  late final GeneratedColumn<String> chapterHref = GeneratedColumn<String>(
+    'chapter_href',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _epubCfiMeta = const VerificationMeta(
+    'epubCfi',
+  );
+  @override
+  late final GeneratedColumn<String> epubCfi = GeneratedColumn<String>(
+    'epub_cfi',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
   );
@@ -1245,6 +1618,8 @@ class $ReadingProgressEntriesTable extends ReadingProgressEntries
     chapterProgress,
     bookProgress,
     scrollOffset,
+    chapterHref,
+    epubCfi,
     updatedAt,
   ];
   @override
@@ -1318,6 +1693,21 @@ class $ReadingProgressEntriesTable extends ReadingProgressEntries
         ),
       );
     }
+    if (data.containsKey('chapter_href')) {
+      context.handle(
+        _chapterHrefMeta,
+        chapterHref.isAcceptableOrUnknown(
+          data['chapter_href']!,
+          _chapterHrefMeta,
+        ),
+      );
+    }
+    if (data.containsKey('epub_cfi')) {
+      context.handle(
+        _epubCfiMeta,
+        epubCfi.isAcceptableOrUnknown(data['epub_cfi']!, _epubCfiMeta),
+      );
+    }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
@@ -1363,6 +1753,14 @@ class $ReadingProgressEntriesTable extends ReadingProgressEntries
         DriftSqlType.double,
         data['${effectivePrefix}scroll_offset'],
       )!,
+      chapterHref: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}chapter_href'],
+      ),
+      epubCfi: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}epub_cfi'],
+      ),
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
@@ -1385,6 +1783,8 @@ class ReadingProgressRecord extends DataClass
   final double chapterProgress;
   final double bookProgress;
   final double scrollOffset;
+  final String? chapterHref;
+  final String? epubCfi;
   final DateTime updatedAt;
   const ReadingProgressRecord({
     required this.bookId,
@@ -1394,6 +1794,8 @@ class ReadingProgressRecord extends DataClass
     required this.chapterProgress,
     required this.bookProgress,
     required this.scrollOffset,
+    this.chapterHref,
+    this.epubCfi,
     required this.updatedAt,
   });
   @override
@@ -1408,6 +1810,12 @@ class ReadingProgressRecord extends DataClass
     map['chapter_progress'] = Variable<double>(chapterProgress);
     map['book_progress'] = Variable<double>(bookProgress);
     map['scroll_offset'] = Variable<double>(scrollOffset);
+    if (!nullToAbsent || chapterHref != null) {
+      map['chapter_href'] = Variable<String>(chapterHref);
+    }
+    if (!nullToAbsent || epubCfi != null) {
+      map['epub_cfi'] = Variable<String>(epubCfi);
+    }
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
   }
@@ -1423,6 +1831,12 @@ class ReadingProgressRecord extends DataClass
       chapterProgress: Value(chapterProgress),
       bookProgress: Value(bookProgress),
       scrollOffset: Value(scrollOffset),
+      chapterHref: chapterHref == null && nullToAbsent
+          ? const Value.absent()
+          : Value(chapterHref),
+      epubCfi: epubCfi == null && nullToAbsent
+          ? const Value.absent()
+          : Value(epubCfi),
       updatedAt: Value(updatedAt),
     );
   }
@@ -1440,6 +1854,8 @@ class ReadingProgressRecord extends DataClass
       chapterProgress: serializer.fromJson<double>(json['chapterProgress']),
       bookProgress: serializer.fromJson<double>(json['bookProgress']),
       scrollOffset: serializer.fromJson<double>(json['scrollOffset']),
+      chapterHref: serializer.fromJson<String?>(json['chapterHref']),
+      epubCfi: serializer.fromJson<String?>(json['epubCfi']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
   }
@@ -1454,6 +1870,8 @@ class ReadingProgressRecord extends DataClass
       'chapterProgress': serializer.toJson<double>(chapterProgress),
       'bookProgress': serializer.toJson<double>(bookProgress),
       'scrollOffset': serializer.toJson<double>(scrollOffset),
+      'chapterHref': serializer.toJson<String?>(chapterHref),
+      'epubCfi': serializer.toJson<String?>(epubCfi),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
   }
@@ -1466,6 +1884,8 @@ class ReadingProgressRecord extends DataClass
     double? chapterProgress,
     double? bookProgress,
     double? scrollOffset,
+    Value<String?> chapterHref = const Value.absent(),
+    Value<String?> epubCfi = const Value.absent(),
     DateTime? updatedAt,
   }) => ReadingProgressRecord(
     bookId: bookId ?? this.bookId,
@@ -1475,6 +1895,8 @@ class ReadingProgressRecord extends DataClass
     chapterProgress: chapterProgress ?? this.chapterProgress,
     bookProgress: bookProgress ?? this.bookProgress,
     scrollOffset: scrollOffset ?? this.scrollOffset,
+    chapterHref: chapterHref.present ? chapterHref.value : this.chapterHref,
+    epubCfi: epubCfi.present ? epubCfi.value : this.epubCfi,
     updatedAt: updatedAt ?? this.updatedAt,
   );
   ReadingProgressRecord copyWithCompanion(
@@ -1498,6 +1920,10 @@ class ReadingProgressRecord extends DataClass
       scrollOffset: data.scrollOffset.present
           ? data.scrollOffset.value
           : this.scrollOffset,
+      chapterHref: data.chapterHref.present
+          ? data.chapterHref.value
+          : this.chapterHref,
+      epubCfi: data.epubCfi.present ? data.epubCfi.value : this.epubCfi,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
@@ -1512,6 +1938,8 @@ class ReadingProgressRecord extends DataClass
           ..write('chapterProgress: $chapterProgress, ')
           ..write('bookProgress: $bookProgress, ')
           ..write('scrollOffset: $scrollOffset, ')
+          ..write('chapterHref: $chapterHref, ')
+          ..write('epubCfi: $epubCfi, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -1526,6 +1954,8 @@ class ReadingProgressRecord extends DataClass
     chapterProgress,
     bookProgress,
     scrollOffset,
+    chapterHref,
+    epubCfi,
     updatedAt,
   );
   @override
@@ -1539,6 +1969,8 @@ class ReadingProgressRecord extends DataClass
           other.chapterProgress == this.chapterProgress &&
           other.bookProgress == this.bookProgress &&
           other.scrollOffset == this.scrollOffset &&
+          other.chapterHref == this.chapterHref &&
+          other.epubCfi == this.epubCfi &&
           other.updatedAt == this.updatedAt);
 }
 
@@ -1551,6 +1983,8 @@ class ReadingProgressEntriesCompanion
   final Value<double> chapterProgress;
   final Value<double> bookProgress;
   final Value<double> scrollOffset;
+  final Value<String?> chapterHref;
+  final Value<String?> epubCfi;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
   const ReadingProgressEntriesCompanion({
@@ -1561,6 +1995,8 @@ class ReadingProgressEntriesCompanion
     this.chapterProgress = const Value.absent(),
     this.bookProgress = const Value.absent(),
     this.scrollOffset = const Value.absent(),
+    this.chapterHref = const Value.absent(),
+    this.epubCfi = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -1572,6 +2008,8 @@ class ReadingProgressEntriesCompanion
     this.chapterProgress = const Value.absent(),
     this.bookProgress = const Value.absent(),
     this.scrollOffset = const Value.absent(),
+    this.chapterHref = const Value.absent(),
+    this.epubCfi = const Value.absent(),
     required DateTime updatedAt,
     this.rowid = const Value.absent(),
   }) : bookId = Value(bookId),
@@ -1584,6 +2022,8 @@ class ReadingProgressEntriesCompanion
     Expression<double>? chapterProgress,
     Expression<double>? bookProgress,
     Expression<double>? scrollOffset,
+    Expression<String>? chapterHref,
+    Expression<String>? epubCfi,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
   }) {
@@ -1595,6 +2035,8 @@ class ReadingProgressEntriesCompanion
       if (chapterProgress != null) 'chapter_progress': chapterProgress,
       if (bookProgress != null) 'book_progress': bookProgress,
       if (scrollOffset != null) 'scroll_offset': scrollOffset,
+      if (chapterHref != null) 'chapter_href': chapterHref,
+      if (epubCfi != null) 'epub_cfi': epubCfi,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -1608,6 +2050,8 @@ class ReadingProgressEntriesCompanion
     Value<double>? chapterProgress,
     Value<double>? bookProgress,
     Value<double>? scrollOffset,
+    Value<String?>? chapterHref,
+    Value<String?>? epubCfi,
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
   }) {
@@ -1619,6 +2063,8 @@ class ReadingProgressEntriesCompanion
       chapterProgress: chapterProgress ?? this.chapterProgress,
       bookProgress: bookProgress ?? this.bookProgress,
       scrollOffset: scrollOffset ?? this.scrollOffset,
+      chapterHref: chapterHref ?? this.chapterHref,
+      epubCfi: epubCfi ?? this.epubCfi,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
     );
@@ -1648,6 +2094,12 @@ class ReadingProgressEntriesCompanion
     if (scrollOffset.present) {
       map['scroll_offset'] = Variable<double>(scrollOffset.value);
     }
+    if (chapterHref.present) {
+      map['chapter_href'] = Variable<String>(chapterHref.value);
+    }
+    if (epubCfi.present) {
+      map['epub_cfi'] = Variable<String>(epubCfi.value);
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
@@ -1667,6 +2119,8 @@ class ReadingProgressEntriesCompanion
           ..write('chapterProgress: $chapterProgress, ')
           ..write('bookProgress: $bookProgress, ')
           ..write('scrollOffset: $scrollOffset, ')
+          ..write('chapterHref: $chapterHref, ')
+          ..write('epubCfi: $epubCfi, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -1730,6 +2184,11 @@ typedef $$BooksTableCreateCompanionBuilder =
       Value<int> coverIndex,
       Value<String> parseStatus,
       Value<String?> parseError,
+      Value<String> fileType,
+      Value<String?> author,
+      Value<String?> coverPath,
+      Value<String?> description,
+      Value<String?> language,
       Value<int> rowid,
     });
 typedef $$BooksTableUpdateCompanionBuilder =
@@ -1746,6 +2205,11 @@ typedef $$BooksTableUpdateCompanionBuilder =
       Value<int> coverIndex,
       Value<String> parseStatus,
       Value<String?> parseError,
+      Value<String> fileType,
+      Value<String?> author,
+      Value<String?> coverPath,
+      Value<String?> description,
+      Value<String?> language,
       Value<int> rowid,
     });
 
@@ -1862,6 +2326,31 @@ class $$BooksTableFilterComposer extends Composer<_$AppDatabase, $BooksTable> {
 
   ColumnFilters<String> get parseError => $composableBuilder(
     column: $table.parseError,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fileType => $composableBuilder(
+    column: $table.fileType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get author => $composableBuilder(
+    column: $table.author,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get coverPath => $composableBuilder(
+    column: $table.coverPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get language => $composableBuilder(
+    column: $table.language,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1985,6 +2474,31 @@ class $$BooksTableOrderingComposer
     column: $table.parseError,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get fileType => $composableBuilder(
+    column: $table.fileType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get author => $composableBuilder(
+    column: $table.author,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get coverPath => $composableBuilder(
+    column: $table.coverPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get language => $composableBuilder(
+    column: $table.language,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$BooksTableAnnotationComposer
@@ -2043,6 +2557,23 @@ class $$BooksTableAnnotationComposer
     column: $table.parseError,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get fileType =>
+      $composableBuilder(column: $table.fileType, builder: (column) => column);
+
+  GeneratedColumn<String> get author =>
+      $composableBuilder(column: $table.author, builder: (column) => column);
+
+  GeneratedColumn<String> get coverPath =>
+      $composableBuilder(column: $table.coverPath, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get language =>
+      $composableBuilder(column: $table.language, builder: (column) => column);
 
   Expression<T> chaptersRefs<T extends Object>(
     Expression<T> Function($$ChaptersTableAnnotationComposer a) f,
@@ -2139,6 +2670,11 @@ class $$BooksTableTableManager
                 Value<int> coverIndex = const Value.absent(),
                 Value<String> parseStatus = const Value.absent(),
                 Value<String?> parseError = const Value.absent(),
+                Value<String> fileType = const Value.absent(),
+                Value<String?> author = const Value.absent(),
+                Value<String?> coverPath = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                Value<String?> language = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BooksCompanion(
                 id: id,
@@ -2153,6 +2689,11 @@ class $$BooksTableTableManager
                 coverIndex: coverIndex,
                 parseStatus: parseStatus,
                 parseError: parseError,
+                fileType: fileType,
+                author: author,
+                coverPath: coverPath,
+                description: description,
+                language: language,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -2169,6 +2710,11 @@ class $$BooksTableTableManager
                 Value<int> coverIndex = const Value.absent(),
                 Value<String> parseStatus = const Value.absent(),
                 Value<String?> parseError = const Value.absent(),
+                Value<String> fileType = const Value.absent(),
+                Value<String?> author = const Value.absent(),
+                Value<String?> coverPath = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                Value<String?> language = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BooksCompanion.insert(
                 id: id,
@@ -2183,6 +2729,11 @@ class $$BooksTableTableManager
                 coverIndex: coverIndex,
                 parseStatus: parseStatus,
                 parseError: parseError,
+                fileType: fileType,
+                author: author,
+                coverPath: coverPath,
+                description: description,
+                language: language,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -2277,6 +2828,8 @@ typedef $$ChaptersTableCreateCompanionBuilder =
       required String title,
       required int startOffset,
       required int endOffset,
+      Value<String?> sourceHref,
+      Value<String?> epubCfi,
     });
 typedef $$ChaptersTableUpdateCompanionBuilder =
     ChaptersCompanion Function({
@@ -2286,6 +2839,8 @@ typedef $$ChaptersTableUpdateCompanionBuilder =
       Value<String> title,
       Value<int> startOffset,
       Value<int> endOffset,
+      Value<String?> sourceHref,
+      Value<String?> epubCfi,
     });
 
 final class $$ChaptersTableReferences
@@ -2366,6 +2921,16 @@ class $$ChaptersTableFilterComposer
 
   ColumnFilters<int> get endOffset => $composableBuilder(
     column: $table.endOffset,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceHref => $composableBuilder(
+    column: $table.sourceHref,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get epubCfi => $composableBuilder(
+    column: $table.epubCfi,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2453,6 +3018,16 @@ class $$ChaptersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get sourceHref => $composableBuilder(
+    column: $table.sourceHref,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get epubCfi => $composableBuilder(
+    column: $table.epubCfi,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$BooksTableOrderingComposer get bookId {
     final $$BooksTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -2504,6 +3079,14 @@ class $$ChaptersTableAnnotationComposer
 
   GeneratedColumn<int> get endOffset =>
       $composableBuilder(column: $table.endOffset, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceHref => $composableBuilder(
+    column: $table.sourceHref,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get epubCfi =>
+      $composableBuilder(column: $table.epubCfi, builder: (column) => column);
 
   $$BooksTableAnnotationComposer get bookId {
     final $$BooksTableAnnotationComposer composer = $composerBuilder(
@@ -2589,6 +3172,8 @@ class $$ChaptersTableTableManager
                 Value<String> title = const Value.absent(),
                 Value<int> startOffset = const Value.absent(),
                 Value<int> endOffset = const Value.absent(),
+                Value<String?> sourceHref = const Value.absent(),
+                Value<String?> epubCfi = const Value.absent(),
               }) => ChaptersCompanion(
                 id: id,
                 bookId: bookId,
@@ -2596,6 +3181,8 @@ class $$ChaptersTableTableManager
                 title: title,
                 startOffset: startOffset,
                 endOffset: endOffset,
+                sourceHref: sourceHref,
+                epubCfi: epubCfi,
               ),
           createCompanionCallback:
               ({
@@ -2605,6 +3192,8 @@ class $$ChaptersTableTableManager
                 required String title,
                 required int startOffset,
                 required int endOffset,
+                Value<String?> sourceHref = const Value.absent(),
+                Value<String?> epubCfi = const Value.absent(),
               }) => ChaptersCompanion.insert(
                 id: id,
                 bookId: bookId,
@@ -2612,6 +3201,8 @@ class $$ChaptersTableTableManager
                 title: title,
                 startOffset: startOffset,
                 endOffset: endOffset,
+                sourceHref: sourceHref,
+                epubCfi: epubCfi,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -2714,6 +3305,8 @@ typedef $$ReadingProgressEntriesTableCreateCompanionBuilder =
       Value<double> chapterProgress,
       Value<double> bookProgress,
       Value<double> scrollOffset,
+      Value<String?> chapterHref,
+      Value<String?> epubCfi,
       required DateTime updatedAt,
       Value<int> rowid,
     });
@@ -2726,6 +3319,8 @@ typedef $$ReadingProgressEntriesTableUpdateCompanionBuilder =
       Value<double> chapterProgress,
       Value<double> bookProgress,
       Value<double> scrollOffset,
+      Value<String?> chapterHref,
+      Value<String?> epubCfi,
       Value<DateTime> updatedAt,
       Value<int> rowid,
     });
@@ -2809,6 +3404,16 @@ class $$ReadingProgressEntriesTableFilterComposer
 
   ColumnFilters<double> get scrollOffset => $composableBuilder(
     column: $table.scrollOffset,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get chapterHref => $composableBuilder(
+    column: $table.chapterHref,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get epubCfi => $composableBuilder(
+    column: $table.epubCfi,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2898,6 +3503,16 @@ class $$ReadingProgressEntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get chapterHref => $composableBuilder(
+    column: $table.chapterHref,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get epubCfi => $composableBuilder(
+    column: $table.epubCfi,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
@@ -2983,6 +3598,14 @@ class $$ReadingProgressEntriesTableAnnotationComposer
     column: $table.scrollOffset,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get chapterHref => $composableBuilder(
+    column: $table.chapterHref,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get epubCfi =>
+      $composableBuilder(column: $table.epubCfi, builder: (column) => column);
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
@@ -3080,6 +3703,8 @@ class $$ReadingProgressEntriesTableTableManager
                 Value<double> chapterProgress = const Value.absent(),
                 Value<double> bookProgress = const Value.absent(),
                 Value<double> scrollOffset = const Value.absent(),
+                Value<String?> chapterHref = const Value.absent(),
+                Value<String?> epubCfi = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ReadingProgressEntriesCompanion(
@@ -3090,6 +3715,8 @@ class $$ReadingProgressEntriesTableTableManager
                 chapterProgress: chapterProgress,
                 bookProgress: bookProgress,
                 scrollOffset: scrollOffset,
+                chapterHref: chapterHref,
+                epubCfi: epubCfi,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),
@@ -3102,6 +3729,8 @@ class $$ReadingProgressEntriesTableTableManager
                 Value<double> chapterProgress = const Value.absent(),
                 Value<double> bookProgress = const Value.absent(),
                 Value<double> scrollOffset = const Value.absent(),
+                Value<String?> chapterHref = const Value.absent(),
+                Value<String?> epubCfi = const Value.absent(),
                 required DateTime updatedAt,
                 Value<int> rowid = const Value.absent(),
               }) => ReadingProgressEntriesCompanion.insert(
@@ -3112,6 +3741,8 @@ class $$ReadingProgressEntriesTableTableManager
                 chapterProgress: chapterProgress,
                 bookProgress: bookProgress,
                 scrollOffset: scrollOffset,
+                chapterHref: chapterHref,
+                epubCfi: epubCfi,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),

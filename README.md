@@ -61,6 +61,20 @@ flutter build apk --debug
 
 测试包含旧数据迁移、各类文本编码、章节规则、无章节回退、随机章节读取、懒加载分块，以及真实 50MB TXT 的后台解析验证。
 
+## 第三阶段任务一实现说明
+
+本阶段将数据库从 v1 升级到 v2，并建立统一阅读器边界：
+
+* `books` 新增文件类型和书籍元数据字段，旧书自动使用 `txt`。
+* `chapters` 与 `reading_progress` 预留 EPUB 定位字段，TXT 偏移数据保持不变。
+* 新增 `ReaderChapter`、`ReaderLocation`、`BookSearchResult` 等统一模型。
+* 新增 `ReaderEngine`、`TxtReaderEngine` 和由 Riverpod 注入的 `ReaderEngineFactory`。
+* `ReaderPage` 只通过 `ReaderEngine` 加载章节内容、跳转、保存和恢复位置。
+* 普通章节一次性渲染；超过 40,000 字的章节自动使用分块虚拟列表。
+* EPUB 仅保留类型与工厂分支，当前明确抛出未实现异常。
+
+数据库升级使用 Drift `addColumn` 原地迁移，不删除或重建旧表。迁移和 TXT 引擎行为分别由 `test/database/app_database_migration_test.dart` 与 `test/reader/txt_reader_engine_test.dart` 覆盖。
+
 ## 运行条件
 
 运行本项目需要提前安装以下开发环境和相关依赖。

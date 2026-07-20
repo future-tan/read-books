@@ -64,31 +64,13 @@ class BookParsingService {
     late final Future<List<String>> loading;
     loading = () async {
       try {
-        return await Isolate.run(() async {
-          final cache = File(_cachePath(filePath));
-          if (await cache.exists()) {
-            // UTF-16 缓存按字符偏移随机读取，切章时无需重新解码整本小说。
-            final safeStart = startOffset.clamp(0, endOffset);
-            final length = (endOffset - safeStart).clamp(0, endOffset);
-            final handle = await cache.open();
-            try {
-              await handle.setPosition(safeStart * 2);
-              final bytes = await handle.read(length * 2);
-              final units = <int>[];
-              for (var index = 0; index + 1 < bytes.length; index += 2) {
-                units.add(bytes[index] | (bytes[index + 1] << 8));
-              }
-              return splitTextIntoChunks(String.fromCharCodes(units));
-            } finally {
-              await handle.close();
-            }
-          }
-          final bytes = await File(filePath).readAsBytes();
-          final decoded = decodeTextBytes(bytes, forcedEncoding: encoding).text;
-          final safeStart = startOffset.clamp(0, decoded.length);
-          final safeEnd = endOffset.clamp(safeStart, decoded.length);
-          return splitTextIntoChunks(decoded.substring(safeStart, safeEnd));
-        });
+        final request = (
+          filePath: filePath,
+          encoding: encoding,
+          startOffset: startOffset,
+          endOffset: endOffset,
+        );
+        return await _runLoadChapterInIsolate(request);
       } on Object {
         if (identical(_chapterCache[key], loading)) {
           _chapterCache.remove(key);
@@ -102,6 +84,36 @@ class BookParsingService {
     }
     return loading;
   }
+}
+
+Future<List<String>> _runLoadChapterInIsolate(_ChapterCacheKey request) {
+  return Isolate.run(() => _loadChapterFromDisk(request));
+}
+
+Future<List<String>> _loadChapterFromDisk(_ChapterCacheKey request) async {
+  final cache = File(_cachePath(request.filePath));
+  if (await cache.exists()) {
+    // UTF-16 缓存按字符偏移随机读取，切章时无需重新解码整本小说。
+    final safeStart = request.startOffset.clamp(0, request.endOffset);
+    final length = (request.endOffset - safeStart).clamp(0, request.endOffset);
+    final handle = await cache.open();
+    try {
+      await handle.setPosition(safeStart * 2);
+      final bytes = await handle.read(length * 2);
+      final units = <int>[];
+      for (var index = 0; index + 1 < bytes.length; index += 2) {
+        units.add(bytes[index] | (bytes[index + 1] << 8));
+      }
+      return splitTextIntoChunks(String.fromCharCodes(units));
+    } finally {
+      await handle.close();
+    }
+  }
+  final bytes = await File(request.filePath).readAsBytes();
+  final decoded = decodeTextBytes(bytes, forcedEncoding: request.encoding).text;
+  final safeStart = request.startOffset.clamp(0, decoded.length);
+  final safeEnd = request.endOffset.clamp(safeStart, decoded.length);
+  return splitTextIntoChunks(decoded.substring(safeStart, safeEnd));
 }
 
 typedef _ChapterCacheKey = ({

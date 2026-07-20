@@ -161,6 +161,8 @@ class BookshelfController extends AsyncNotifier<List<Book>> {
     await _reloadBooks();
   }
 
+  Future<void> refreshBooks() => _reloadBooks();
+
   Future<void> _reloadBooks() async {
     if (!ref.mounted) return;
     state = AsyncData(await ref.read(bookRepositoryProvider).loadBooks());

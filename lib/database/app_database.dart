@@ -17,6 +17,11 @@ class Books extends Table {
   IntColumn get coverIndex => integer().withDefault(const Constant(1))();
   TextColumn get parseStatus => text().withDefault(const Constant('pending'))();
   TextColumn get parseError => text().nullable()();
+  TextColumn get fileType => text().withDefault(const Constant('txt'))();
+  TextColumn get author => text().nullable()();
+  TextColumn get coverPath => text().nullable()();
+  TextColumn get description => text().nullable()();
+  TextColumn get language => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -31,6 +36,8 @@ class Chapters extends Table {
   TextColumn get title => text()();
   IntColumn get startOffset => integer()();
   IntColumn get endOffset => integer()();
+  TextColumn get sourceHref => text().nullable()();
+  TextColumn get epubCfi => text().nullable()();
 
   @override
   List<Set<Column<Object>>> get uniqueKeys => [
@@ -52,6 +59,8 @@ class ReadingProgressEntries extends Table {
   RealColumn get chapterProgress => real().withDefault(const Constant(0))();
   RealColumn get bookProgress => real().withDefault(const Constant(0))();
   RealColumn get scrollOffset => real().withDefault(const Constant(0))();
+  TextColumn get chapterHref => text().nullable()();
+  TextColumn get epubCfi => text().nullable()();
   DateTimeColumn get updatedAt => dateTime()();
 
   @override
@@ -68,13 +77,32 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.defaults() : super(driftDatabase(name: 'novel_reader'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (migrator) async {
       await migrator.createAll();
       await customStatement('PRAGMA foreign_keys = ON');
+    },
+    onUpgrade: (migrator, from, to) async {
+      if (from < 2) {
+        await migrator.addColumn(books, books.fileType);
+        await migrator.addColumn(books, books.author);
+        await migrator.addColumn(books, books.coverPath);
+        await migrator.addColumn(books, books.description);
+        await migrator.addColumn(books, books.language);
+        await migrator.addColumn(chapters, chapters.sourceHref);
+        await migrator.addColumn(chapters, chapters.epubCfi);
+        await migrator.addColumn(
+          readingProgressEntries,
+          readingProgressEntries.chapterHref,
+        );
+        await migrator.addColumn(
+          readingProgressEntries,
+          readingProgressEntries.epubCfi,
+        );
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

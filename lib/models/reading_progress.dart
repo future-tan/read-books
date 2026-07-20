@@ -7,6 +7,8 @@ class ReadingProgress {
     this.chapterProgress = 0,
     this.bookProgress = 0,
     this.scrollOffset = 0,
+    this.chapterHref,
+    this.epubCfi,
     required this.updatedAt,
   });
 
@@ -17,6 +19,8 @@ class ReadingProgress {
   final double chapterProgress;
   final double bookProgress;
   final double scrollOffset;
+  final String? chapterHref;
+  final String? epubCfi;
   final DateTime updatedAt;
 
   ReadingProgress copyWith({
@@ -26,6 +30,10 @@ class ReadingProgress {
     double? chapterProgress,
     double? bookProgress,
     double? scrollOffset,
+    String? chapterHref,
+    String? epubCfi,
+    bool clearChapterHref = false,
+    bool clearEpubCfi = false,
     DateTime? updatedAt,
   }) {
     return ReadingProgress(
@@ -36,6 +44,8 @@ class ReadingProgress {
       chapterProgress: chapterProgress ?? this.chapterProgress,
       bookProgress: bookProgress ?? this.bookProgress,
       scrollOffset: scrollOffset ?? this.scrollOffset,
+      chapterHref: clearChapterHref ? null : chapterHref ?? this.chapterHref,
+      epubCfi: clearEpubCfi ? null : epubCfi ?? this.epubCfi,
       updatedAt: updatedAt ?? this.updatedAt,
     );
   }

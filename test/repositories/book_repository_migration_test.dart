@@ -39,6 +39,7 @@ void main() {
       expect(books, hasLength(1));
       expect(books.single.name, '旧版小说');
       expect(books.single.parseStatus.name, 'pending');
+      expect(books.single.fileType.name, 'txt');
       expect(progress.bookProgress, 0.37);
       expect(progress.scrollOffset, 456);
       expect(preferences.containsKey(BookRepository.legacyBooksKey), isFalse);

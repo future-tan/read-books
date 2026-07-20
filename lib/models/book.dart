@@ -1,3 +1,11 @@
+enum BookFileType {
+  txt,
+  epub;
+
+  static BookFileType fromId(String? value) =>
+      values.firstWhere((type) => type.name == value, orElse: () => txt);
+}
+
 class Book {
   const Book({
     required this.id,
@@ -14,6 +22,11 @@ class Book {
     this.parseStatus = BookParseStatus.pending,
     this.parseError,
     this.lastReadAt,
+    this.fileType = BookFileType.txt,
+    this.author,
+    this.coverPath,
+    this.description,
+    this.language,
   });
 
   final String id;
@@ -30,6 +43,11 @@ class Book {
   final int totalChapters;
   final BookParseStatus parseStatus;
   final String? parseError;
+  final BookFileType fileType;
+  final String? author;
+  final String? coverPath;
+  final String? description;
+  final String? language;
 
   bool get isReady => parseStatus == BookParseStatus.ready;
 
@@ -49,6 +67,15 @@ class Book {
     BookParseStatus? parseStatus,
     String? parseError,
     bool clearParseError = false,
+    BookFileType? fileType,
+    String? author,
+    String? coverPath,
+    String? description,
+    String? language,
+    bool clearAuthor = false,
+    bool clearCoverPath = false,
+    bool clearDescription = false,
+    bool clearLanguage = false,
   }) {
     return Book(
       id: id ?? this.id,
@@ -65,6 +92,11 @@ class Book {
       totalChapters: totalChapters ?? this.totalChapters,
       parseStatus: parseStatus ?? this.parseStatus,
       parseError: clearParseError ? null : parseError ?? this.parseError,
+      fileType: fileType ?? this.fileType,
+      author: clearAuthor ? null : author ?? this.author,
+      coverPath: clearCoverPath ? null : coverPath ?? this.coverPath,
+      description: clearDescription ? null : description ?? this.description,
+      language: clearLanguage ? null : language ?? this.language,
     );
   }
 
@@ -83,6 +115,11 @@ class Book {
     'totalChapters': totalChapters,
     'parseStatus': parseStatus.name,
     'parseError': parseError,
+    'fileType': fileType.name,
+    'author': author,
+    'coverPath': coverPath,
+    'description': description,
+    'language': language,
   };
 
   factory Book.fromJson(Map<String, Object?> json) {
@@ -106,6 +143,11 @@ class Book {
         orElse: () => BookParseStatus.pending,
       ),
       parseError: json['parseError'] as String?,
+      fileType: BookFileType.fromId(json['fileType'] as String?),
+      author: json['author'] as String?,
+      coverPath: json['coverPath'] as String?,
+      description: json['description'] as String?,
+      language: json['language'] as String?,
     );
   }
 }
