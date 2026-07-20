@@ -2,17 +2,18 @@
 
 一款基于 Flutter 开发的跨平台小说阅读应用，同时支持 Android 和 iOS。
 
-应用支持从手机本地导入小说文件，并在应用内完成解析、书籍管理和阅读。当前主要支持 TXT、EPUB 等常见电子书格式，适合作为个人阅读工具使用。
+应用支持从手机本地导入 TXT 小说，并在应用内完成编码识别、章节解析、书籍管理和阅读。
 
 ## 项目功能
 
 * 支持 Android 和 iOS 平台
 * 支持导入手机本地文件
 * 支持 TXT 小说解析
-* 支持 EPUB 电子书解析
 * 支持本地书架管理
 * 支持阅读进度保存
 * 支持章节目录浏览
+* 支持 UTF-8、UTF-16、GBK、GB2312、Big5 文本
+* 支持按章节加载与相邻三章缓存
 * 支持字体大小调整
 * 支持行间距和页面边距设置
 * 支持日间模式和夜间模式
@@ -20,6 +21,45 @@
 * 支持书籍搜索
 * 支持最近阅读记录
 * 支持离线阅读
+
+## 第二阶段实现说明
+
+第二阶段已在第一阶段代码基础上完成以下升级：
+
+* 使用 Drift + SQLite 保存书籍、章节索引和阅读进度。
+* 首次启动时将 `books_v1` 中的旧书籍及阅读百分比迁移到数据库。
+* 阅读字号和日夜主题继续保存在 SharedPreferences。
+* 在 Isolate 中完成文件读取、编码识别、解码、章节匹配和 UTF-16 随机读取缓存生成。
+* 阅读页按章节加载，并以懒加载文本块渲染；内存中最多缓存三个章节。
+* 保存章节 ID、章节索引、可见字符位置、章节/全书进度和旧版滚动位置。
+* 字号变化后先按字符位置恢复，再根据目标文本块校准滚动位置。
+
+数据库包含以下三张表：
+
+| 表 | 主要字段 |
+| --- | --- |
+| `books` | `id`、`name`、`filePath`、`fileSize`、`encoding`、`totalCharacters`、`totalChapters`、`parseStatus`、时间字段 |
+| `chapters` | `id`、`bookId`、`chapterIndex`、`title`、`startOffset`、`endOffset` |
+| `reading_progress` | `bookId`、`chapterId`、`chapterIndex`、`characterOffset`、章节/全书进度、`scrollOffset`、`updatedAt` |
+
+关键实现位于：
+
+* `lib/database/app_database.dart`
+* `lib/repositories/book_repository.dart`
+* `lib/services/text_encoding_service.dart`
+* `lib/services/chapter_parser.dart`
+* `lib/services/book_parsing_service.dart`
+* `lib/pages/reader_page.dart`
+
+第二阶段验收命令：
+
+```bash
+flutter analyze
+flutter test
+flutter build apk --debug
+```
+
+测试包含旧数据迁移、各类文本编码、章节规则、无章节回退、随机章节读取、懒加载分块，以及真实 50MB TXT 的后台解析验证。
 
 ## 运行条件
 
@@ -191,7 +231,7 @@ ios/Runner.xcworkspace
 
 1. 打开应用并进入书架页面。
 2. 点击“导入书籍”按钮。
-3. 从手机文件管理器中选择 TXT 或 EPUB 文件。
+3. 从手机文件管理器中选择 TXT 文件。
 4. 等待应用完成文件解析。
 5. 解析成功后，书籍会自动添加到本地书架。
 
@@ -461,19 +501,19 @@ SafeArea(
 ## 开发计划
 
 * [x] Flutter 项目初始化
-* [ ] 完成基础书架页面
-* [ ] 实现本地文件选择
-* [ ] 实现 TXT 文件解析
+* [x] 完成基础书架页面
+* [x] 实现本地文件选择
+* [x] 实现 TXT 文件解析
 * [ ] 实现 EPUB 文件解析
-* [ ] 实现章节目录
-* [ ] 实现阅读页面
-* [ ] 实现阅读进度保存
-* [ ] 实现字体和主题设置
-* [ ] 实现书籍搜索
+* [x] 实现章节目录
+* [x] 实现阅读页面
+* [x] 实现阅读进度保存
+* [x] 实现字体和主题设置
+* [x] 实现书籍搜索
 * [ ] 完成 Android 适配
 * [ ] 完成 iOS 适配
-* [ ] 完成应用图标和启动页
-* [ ] 完成单元测试
+* [x] 完成应用图标和启动页
+* [x] 完成单元测试
 * [ ] 发布 Android 测试版本
 * [ ] 发布 iOS TestFlight 版本
 
@@ -481,7 +521,6 @@ SafeArea(
 
 * 部分 TXT 文件可能存在编码识别错误
 * 大型小说文件首次解析可能需要较长时间
-* 部分 EPUB 文件的排版样式可能无法完全还原
 * 不同 Android 系统版本的文件权限行为可能存在差异
 * iOS 只能访问用户主动选择并授权的文件
 

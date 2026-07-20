@@ -27,6 +27,7 @@ hooks:
   user_defines:
     sqlite3:
       source: system
+      name_windows: winsqlite3
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions

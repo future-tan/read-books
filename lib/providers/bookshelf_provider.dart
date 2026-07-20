@@ -42,17 +42,23 @@ final readingProgressProvider = FutureProvider.family<ReadingProgress, String>((
   return ref.watch(bookRepositoryProvider).loadProgress(bookId);
 });
 
-typedef ChapterContentRequest = ({Book book, BookChapter chapter});
+typedef ChapterContentRequest = ({
+  String filePath,
+  String encoding,
+  int chapterId,
+  int startOffset,
+  int endOffset,
+});
 
-final chapterContentProvider =
-    FutureProvider.family<List<String>, ChapterContentRequest>((ref, request) {
+final chapterContentProvider = FutureProvider.autoDispose
+    .family<List<String>, ChapterContentRequest>((ref, request) {
       return ref
           .watch(bookParsingServiceProvider)
           .loadChapter(
-            filePath: request.book.filePath,
-            encoding: TextEncoding.fromId(request.book.encoding),
-            startOffset: request.chapter.startOffset,
-            endOffset: request.chapter.endOffset,
+            filePath: request.filePath,
+            encoding: TextEncoding.fromId(request.encoding),
+            startOffset: request.startOffset,
+            endOffset: request.endOffset,
           );
     });
 

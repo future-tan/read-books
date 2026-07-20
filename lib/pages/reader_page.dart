@@ -27,9 +27,15 @@ class ReaderPage extends ConsumerStatefulWidget {
 class _ReaderPageState extends ConsumerState<ReaderPage>
     with WidgetsBindingObserver {
   final ScrollController _scrollController = ScrollController();
+  final GlobalKey _readerViewportKey = GlobalKey();
+  final Map<int, GlobalKey> _chunkKeys = {};
   Timer? _saveTimer;
   int? _chapterIndex;
   int? _restoredChapterId;
+  int? _activeContentChapterId;
+  List<String>? _activeChunks;
+  List<int> _activeChunkOffsets = const [];
+  ReadingProgress? _pendingRestoreProgress;
   double _chapterProgress = 0;
   bool _canPop = false;
   bool _switchingChapter = false;
@@ -46,7 +52,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
     if (state == AppLifecycleState.inactive ||
         state == AppLifecycleState.paused ||
         state == AppLifecycleState.detached) {
-      unawaited(_saveProgress());
+      _saveProgressInBackground();
     }
   }
 
@@ -68,7 +74,14 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
       setState(() => _chapterProgress = next.clamp(0, 1));
     }
     _saveTimer?.cancel();
-    _saveTimer = Timer(const Duration(milliseconds: 800), _saveProgress);
+    _saveTimer = Timer(
+      const Duration(milliseconds: 800),
+      _saveProgressInBackground,
+    );
+  }
+
+  void _saveProgressInBackground() {
+    unawaited(_saveProgress().then<void>((_) {}));
   }
 
   Book? _currentBook() {
@@ -82,36 +95,106 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
   List<BookChapter>? _currentChapters() =>
       ref.read(bookChaptersProvider(widget.bookId)).value;
 
-  Future<void> _saveProgress() async {
+  ChapterContentRequest _contentRequest(Book book, BookChapter chapter) => (
+    filePath: book.filePath,
+    encoding: book.encoding,
+    chapterId: chapter.id,
+    startOffset: chapter.startOffset,
+    endOffset: chapter.endOffset,
+  );
+
+  void _prepareChunkLayout(int chapterId, List<String> chunks) {
+    if (_activeContentChapterId == chapterId &&
+        identical(_activeChunks, chunks)) {
+      return;
+    }
+    _activeContentChapterId = chapterId;
+    _activeChunks = chunks;
+    _chunkKeys.clear();
+    final offsets = <int>[];
+    var offset = 0;
+    for (final chunk in chunks) {
+      offsets.add(offset);
+      offset += chunk.length;
+    }
+    _activeChunkOffsets = offsets;
+  }
+
+  int _visibleChapterCharacterOffset(BookChapter chapter) {
+    final chunks = _activeChunks;
+    if (_activeContentChapterId != chapter.id ||
+        chunks == null ||
+        chunks.isEmpty) {
+      return (chapter.length * _chapterProgress).round().clamp(
+        0,
+        chapter.length,
+      );
+    }
+    final viewportBox = _readerViewportKey.currentContext?.findRenderObject();
+    if (viewportBox is! RenderBox || !viewportBox.hasSize) {
+      return (chapter.length * _chapterProgress).round().clamp(
+        0,
+        chapter.length,
+      );
+    }
+    final viewportTop = viewportBox.localToGlobal(Offset.zero).dy;
+    final viewportBottom = viewportTop + viewportBox.size.height;
+    ({int index, double top, double height})? firstVisible;
+    for (final entry in _chunkKeys.entries) {
+      final box = entry.value.currentContext?.findRenderObject();
+      if (box is! RenderBox || !box.hasSize) continue;
+      final top = box.localToGlobal(Offset.zero).dy;
+      final bottom = top + box.size.height;
+      if (bottom <= viewportTop || top >= viewportBottom) continue;
+      if (firstVisible == null || top < firstVisible.top) {
+        firstVisible = (index: entry.key, top: top, height: box.size.height);
+      }
+    }
+    if (firstVisible == null || firstVisible.index >= chunks.length) {
+      return (chapter.length * _chapterProgress).round().clamp(
+        0,
+        chapter.length,
+      );
+    }
+    final fraction = firstVisible.height <= 0
+        ? 0.0
+        : ((viewportTop - firstVisible.top) / firstVisible.height).clamp(
+            0.0,
+            1.0,
+          );
+    final offset =
+        _activeChunkOffsets[firstVisible.index] +
+        (chunks[firstVisible.index].length * fraction).round();
+    return offset.clamp(0, chapter.length);
+  }
+
+  Future<ReadingProgress?> _saveProgress() async {
     _saveTimer?.cancel();
     final book = _currentBook();
     final chapters = _currentChapters();
-    if (book == null || chapters == null || chapters.isEmpty) return;
+    if (book == null || chapters == null || chapters.isEmpty) return null;
     final index = (_chapterIndex ?? 0).clamp(0, chapters.length - 1);
     final chapter = chapters[index];
-    final progress = _chapterProgress.clamp(0.0, 1.0).toDouble();
-    final characterOffset =
-        chapter.startOffset +
-        (chapter.length * progress).round().clamp(0, chapter.length);
+    final withinChapter = _visibleChapterCharacterOffset(chapter);
+    final progress = chapter.length == 0 ? 0.0 : withinChapter / chapter.length;
+    final characterOffset = chapter.startOffset + withinChapter;
     final bookProgress = book.totalCharacters == 0
         ? 0.0
         : characterOffset / book.totalCharacters;
+    final readingProgress = ReadingProgress(
+      bookId: book.id,
+      chapterId: chapter.id,
+      chapterIndex: chapter.chapterIndex,
+      characterOffset: characterOffset,
+      chapterProgress: progress,
+      bookProgress: bookProgress.clamp(0.0, 1.0).toDouble(),
+      scrollOffset: _scrollController.hasClients ? _scrollController.offset : 0,
+      updatedAt: DateTime.now(),
+    );
     await ref
         .read(bookshelfControllerProvider.notifier)
-        .saveReadingProgress(
-          ReadingProgress(
-            bookId: book.id,
-            chapterId: chapter.id,
-            chapterIndex: chapter.chapterIndex,
-            characterOffset: characterOffset,
-            chapterProgress: progress,
-            bookProgress: bookProgress.clamp(0.0, 1.0).toDouble(),
-            scrollOffset: _scrollController.hasClients
-                ? _scrollController.offset
-                : 0,
-            updatedAt: DateTime.now(),
-          ),
-        );
+        .saveReadingProgress(readingProgress);
+    return readingProgress;
   }
 
   int _resolveChapterIndex(
@@ -148,33 +231,85 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
     Book book,
     BookChapter chapter,
     ReadingProgress progress,
+    List<String> chunks,
   ) {
     if (_restoredChapterId == chapter.id) return;
     _restoredChapterId = chapter.id;
-    var value = progress.chapterProgress;
+    _switchingChapter = true;
+    var withinChapter = (chapter.length * progress.chapterProgress).round();
+    var hasCharacterAnchor = false;
     if (progress.characterOffset >= chapter.startOffset &&
         progress.characterOffset <= chapter.endOffset &&
         chapter.length > 0) {
-      value = (progress.characterOffset - chapter.startOffset) / chapter.length;
+      withinChapter = progress.characterOffset - chapter.startOffset;
+      hasCharacterAnchor =
+          progress.characterOffset > 0 || progress.chapterId == chapter.id;
     } else if (progress.chapterProgress <= 0 &&
         progress.bookProgress > 0 &&
         book.totalCharacters > 0 &&
         chapter.length > 0) {
       final target = (book.totalCharacters * progress.bookProgress).round();
-      value = (target - chapter.startOffset) / chapter.length;
+      withinChapter = target - chapter.startOffset;
+      hasCharacterAnchor = true;
     }
-    _chapterProgress = value.clamp(0, 1);
+    withinChapter = withinChapter.clamp(0, chapter.length);
+    _chapterProgress = chapter.length == 0 ? 0 : withinChapter / chapter.length;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_scrollController.hasClients) return;
-      _switchingChapter = true;
-      final offset = _chapterProgress > 0
+      if (!mounted || !_scrollController.hasClients) {
+        _switchingChapter = false;
+        return;
+      }
+      final offset = hasCharacterAnchor || _chapterProgress > 0
           ? _chapterProgress * _scrollController.position.maxScrollExtent
           : progress.scrollOffset;
       _scrollController.jumpTo(
         math.min(offset, _scrollController.position.maxScrollExtent),
       );
-      _switchingChapter = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _scrollController.hasClients && chunks.isNotEmpty) {
+          _refineCharacterRestore(chapter, chunks, withinChapter);
+        }
+        _pendingRestoreProgress = null;
+        _switchingChapter = false;
+      });
     });
+  }
+
+  void _refineCharacterRestore(
+    BookChapter chapter,
+    List<String> chunks,
+    int withinChapter,
+  ) {
+    if (_activeContentChapterId != chapter.id ||
+        _activeChunkOffsets.length != chunks.length) {
+      return;
+    }
+    var targetIndex = 0;
+    for (var index = 1; index < _activeChunkOffsets.length; index++) {
+      if (_activeChunkOffsets[index] > withinChapter) break;
+      targetIndex = index;
+    }
+    final textBox = _chunkKeys[targetIndex]?.currentContext?.findRenderObject();
+    final viewportBox = _readerViewportKey.currentContext?.findRenderObject();
+    if (textBox is! RenderBox ||
+        !textBox.hasSize ||
+        viewportBox is! RenderBox ||
+        !viewportBox.hasSize) {
+      return;
+    }
+    final chunk = chunks[targetIndex];
+    final localOffset = withinChapter - _activeChunkOffsets[targetIndex];
+    final fraction = chunk.isEmpty
+        ? 0.0
+        : (localOffset / chunk.length).clamp(0.0, 1.0);
+    final textTop = textBox.localToGlobal(Offset.zero).dy;
+    final viewportTop = viewportBox.localToGlobal(Offset.zero).dy;
+    final delta = textTop - viewportTop + textBox.size.height * fraction;
+    final target = (_scrollController.offset + delta).clamp(
+      0.0,
+      _scrollController.position.maxScrollExtent,
+    );
+    _scrollController.jumpTo(target);
   }
 
   Future<void> _jumpToChapter(
@@ -184,19 +319,39 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
   }) async {
     if (index < 0 || index >= chapters.length) return;
     await _saveProgress();
+    if (!mounted) return;
+    final book = _currentBook();
+    if (book == null) return;
+    final chapter = chapters[index];
+    final targetProgress = progress.clamp(0.0, 1.0).toDouble();
+    final characterOffset =
+        chapter.startOffset + (chapter.length * targetProgress).round();
+    final readingProgress = ReadingProgress(
+      bookId: book.id,
+      chapterId: chapter.id,
+      chapterIndex: chapter.chapterIndex,
+      characterOffset: characterOffset,
+      chapterProgress: targetProgress,
+      bookProgress: book.totalCharacters == 0
+          ? 0
+          : characterOffset / book.totalCharacters,
+      scrollOffset: 0,
+      updatedAt: DateTime.now(),
+    );
+    await ref
+        .read(bookshelfControllerProvider.notifier)
+        .saveReadingProgress(readingProgress);
+    if (!mounted) return;
     setState(() {
       _chapterIndex = index;
-      _chapterProgress = progress.clamp(0, 1);
-      _restoredChapterId = chapters[index].id;
+      _chapterProgress = targetProgress;
+      _restoredChapterId = null;
+      _pendingRestoreProgress = readingProgress;
       _switchingChapter = true;
-    });
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_scrollController.hasClients) return;
-      _scrollController.jumpTo(
-        _chapterProgress * _scrollController.position.maxScrollExtent,
-      );
-      _switchingChapter = false;
-      unawaited(_saveProgress());
+      _activeContentChapterId = null;
+      _activeChunks = null;
+      _activeChunkOffsets = const [];
+      _chunkKeys.clear();
     });
   }
 
@@ -292,11 +447,14 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
   }
 
   Future<void> _changeFontSize(double value) async {
-    await _saveProgress();
+    final saved = await _saveProgress();
+    if (!mounted) return;
+    _pendingRestoreProgress = saved;
+    _restoredChapterId = null;
+    _switchingChapter = true;
     await ref
         .read(readerSettingsControllerProvider.notifier)
         .setFontSize(value);
-    _restoredChapterId = null;
   }
 
   Future<void> _changeNightMode(bool value) async {
@@ -311,10 +469,9 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
       if (target >= 0 && target < chapters.length) {
         unawaited(
           ref.read(
-            chapterContentProvider((
-              book: book,
-              chapter: chapters[target],
-            )).future,
+            chapterContentProvider(
+              _contentRequest(book, chapters[target]),
+            ).future,
           ),
         );
       }
@@ -355,10 +512,16 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
             final index = _chapterIndex!.clamp(0, chapters.length - 1);
             final chapter = chapters[index];
             final contentAsync = ref.watch(
-              chapterContentProvider((book: book, chapter: chapter)),
+              chapterContentProvider(_contentRequest(book, chapter)),
             );
             if (contentAsync.hasValue) {
-              _restorePosition(book, chapter, progress);
+              final chunks = contentAsync.requireValue;
+              _prepareChunkLayout(chapter.id, chunks);
+              final pending = _pendingRestoreProgress;
+              final restoreProgress = pending?.chapterId == chapter.id
+                  ? pending!
+                  : progress;
+              _restorePosition(book, chapter, restoreProgress, chunks);
               _prefetch(book, chapters, index);
             }
             return _buildReader(
@@ -492,27 +655,36 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                       const Center(child: CircularProgressIndicator()),
                   error: (error, stackTrace) =>
                       _ContentError(color: foreground),
-                  data: (chunks) => Scrollbar(
-                    controller: _scrollController,
-                    child: ListView.builder(
-                      key: ValueKey(chapter.id),
+                  data: (chunks) => SizedBox.expand(
+                    key: _readerViewportKey,
+                    child: Scrollbar(
                       controller: _scrollController,
-                      padding: const EdgeInsets.fromLTRB(24, 18, 24, 80),
-                      itemCount: chunks.isEmpty ? 1 : chunks.length,
-                      cacheExtent: 900,
-                      addAutomaticKeepAlives: false,
-                      itemBuilder: (context, chunkIndex) => Padding(
-                        padding: EdgeInsets.only(
-                          bottom: chunkIndex == chunks.length - 1 ? 0 : 12,
-                        ),
-                        child: SelectionArea(
-                          child: Text(
-                            chunks.isEmpty ? '本章暂无内容。' : chunks[chunkIndex],
-                            style: TextStyle(
-                              color: foreground,
-                              fontSize: settings.fontSize,
-                              height: 1.85,
-                              letterSpacing: 0.25,
+                      child: ListView.builder(
+                        key: ValueKey(chapter.id),
+                        controller: _scrollController,
+                        padding: const EdgeInsets.fromLTRB(24, 18, 24, 80),
+                        itemCount: chunks.isEmpty ? 1 : chunks.length,
+                        cacheExtent: 900,
+                        addAutomaticKeepAlives: false,
+                        itemBuilder: (context, chunkIndex) => Padding(
+                          padding: EdgeInsets.only(
+                            bottom: chunkIndex == chunks.length - 1 ? 0 : 12,
+                          ),
+                          child: KeyedSubtree(
+                            key: _chunkKeys.putIfAbsent(
+                              chunkIndex,
+                              GlobalKey.new,
+                            ),
+                            child: SelectionArea(
+                              child: Text(
+                                chunks.isEmpty ? '本章暂无内容。' : chunks[chunkIndex],
+                                style: TextStyle(
+                                  color: foreground,
+                                  fontSize: settings.fontSize,
+                                  height: 1.85,
+                                  letterSpacing: 0.25,
+                                ),
+                              ),
                             ),
                           ),
                         ),

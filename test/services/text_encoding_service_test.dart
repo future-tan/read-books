@@ -50,4 +50,35 @@ void main() {
       traditional,
     );
   });
+
+  test('automatically distinguishes simplified GBK and traditional Big5', () {
+    const simplified = '第一章 这是我们的长篇小说，故事从这里开始。';
+    const traditional = '第一章 這是我們的長篇小說，故事從這裡開始。';
+
+    final gbkResult = decodeTextBytes(
+      Uint8List.fromList(fast_gbk.gbk.encode(simplified)),
+    );
+    final big5Result = decodeTextBytes(
+      Uint8List.fromList(Big5.encode(traditional)),
+    );
+
+    expect(gbkResult.text, simplified);
+    expect(gbkResult.encoding, anyOf(TextEncoding.gbk, TextEncoding.gb2312));
+    expect(big5Result.text, traditional);
+    expect(big5Result.encoding, TextEncoding.big5);
+  });
+
+  test('rejects implausible binary data so the UI can request an encoding', () {
+    final bytes = Uint8List.fromList([
+      0x81,
+      0x30,
+      0x81,
+      0x30,
+      0x00,
+      0x01,
+      0x02,
+    ]);
+
+    expect(() => decodeTextBytes(bytes), throwsFormatException);
+  });
 }

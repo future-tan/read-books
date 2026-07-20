@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:io';
 import 'dart:isolate';
 
@@ -19,10 +20,16 @@ class BookParseResult {
 }
 
 class BookParsingService {
+  static const maximumCachedChapters = 3;
+
+  final LinkedHashMap<_ChapterCacheKey, Future<List<String>>> _chapterCache =
+      LinkedHashMap();
+
   Future<BookParseResult> parse(
     String filePath, {
     TextEncoding forcedEncoding = TextEncoding.unknown,
   }) {
+    _chapterCache.removeWhere((key, value) => key.filePath == filePath);
     return Isolate.run(() async {
       final bytes = await File(filePath).readAsBytes();
       final decoded = decodeTextBytes(bytes, forcedEncoding: forcedEncoding);
@@ -41,32 +48,66 @@ class BookParsingService {
     required int startOffset,
     required int endOffset,
   }) {
-    return Isolate.run(() async {
-      final cache = File(_cachePath(filePath));
-      if (await cache.exists()) {
-        final safeStart = startOffset.clamp(0, endOffset);
-        final length = (endOffset - safeStart).clamp(0, endOffset);
-        final handle = await cache.open();
-        try {
-          await handle.setPosition(safeStart * 2);
-          final bytes = await handle.read(length * 2);
-          final units = <int>[];
-          for (var index = 0; index + 1 < bytes.length; index += 2) {
-            units.add(bytes[index] | (bytes[index + 1] << 8));
+    final key = (
+      filePath: filePath,
+      encoding: encoding,
+      startOffset: startOffset,
+      endOffset: endOffset,
+    );
+    final existing = _chapterCache.remove(key);
+    if (existing != null) {
+      _chapterCache[key] = existing;
+      return existing;
+    }
+
+    late final Future<List<String>> loading;
+    loading = () async {
+      try {
+        return await Isolate.run(() async {
+          final cache = File(_cachePath(filePath));
+          if (await cache.exists()) {
+            final safeStart = startOffset.clamp(0, endOffset);
+            final length = (endOffset - safeStart).clamp(0, endOffset);
+            final handle = await cache.open();
+            try {
+              await handle.setPosition(safeStart * 2);
+              final bytes = await handle.read(length * 2);
+              final units = <int>[];
+              for (var index = 0; index + 1 < bytes.length; index += 2) {
+                units.add(bytes[index] | (bytes[index + 1] << 8));
+              }
+              return splitTextIntoChunks(String.fromCharCodes(units));
+            } finally {
+              await handle.close();
+            }
           }
-          return splitTextIntoChunks(String.fromCharCodes(units));
-        } finally {
-          await handle.close();
+          final bytes = await File(filePath).readAsBytes();
+          final decoded = decodeTextBytes(bytes, forcedEncoding: encoding).text;
+          final safeStart = startOffset.clamp(0, decoded.length);
+          final safeEnd = endOffset.clamp(safeStart, decoded.length);
+          return splitTextIntoChunks(decoded.substring(safeStart, safeEnd));
+        });
+      } on Object {
+        if (identical(_chapterCache[key], loading)) {
+          _chapterCache.remove(key);
         }
+        rethrow;
       }
-      final bytes = await File(filePath).readAsBytes();
-      final decoded = decodeTextBytes(bytes, forcedEncoding: encoding).text;
-      final safeStart = startOffset.clamp(0, decoded.length);
-      final safeEnd = endOffset.clamp(safeStart, decoded.length);
-      return splitTextIntoChunks(decoded.substring(safeStart, safeEnd));
-    });
+    }();
+    _chapterCache[key] = loading;
+    while (_chapterCache.length > maximumCachedChapters) {
+      _chapterCache.remove(_chapterCache.keys.first);
+    }
+    return loading;
   }
 }
+
+typedef _ChapterCacheKey = ({
+  String filePath,
+  TextEncoding encoding,
+  int startOffset,
+  int endOffset,
+});
 
 String _cachePath(String filePath) => '$filePath.utf16cache';
 

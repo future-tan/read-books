@@ -82,11 +82,17 @@ DecodedText decodeTextBytes(
   } on Object {
     // Invalid Big5 byte sequences are intentionally excluded.
   }
-  candidates.sort((a, b) => _textScore(b.text).compareTo(_textScore(a.text)));
   if (candidates.isEmpty) {
     throw const FormatException('无法识别文本编码');
   }
-  return candidates.first;
+  final ranked = [
+    for (final candidate in candidates)
+      (candidate: candidate, score: _textScore(candidate.text)),
+  ]..sort((a, b) => b.score.compareTo(a.score));
+  if (ranked.first.score < 0) {
+    throw const FormatException('无法识别文本编码');
+  }
+  return ranked.first.candidate;
 }
 
 String _decode(Uint8List bytes, TextEncoding encoding) {

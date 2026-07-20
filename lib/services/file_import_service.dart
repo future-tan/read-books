@@ -35,7 +35,7 @@ class FileImportService {
     final source = File(sourcePath);
     final extension = selected.extension?.toLowerCase();
     if (extension != 'txt') {
-      throw const ImportException('第一阶段仅支持 TXT 文件。');
+      throw const ImportException('当前仅支持 TXT 文件。');
     }
 
     final displayName = _withoutTxtExtension(selected.name);
