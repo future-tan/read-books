@@ -20,6 +20,7 @@ class BookParseResult {
 }
 
 class BookParsingService {
+  // 仅保留当前章节和相邻章节，避免阅读过程中缓存持续增长。
   static const maximumCachedChapters = 3;
 
   final LinkedHashMap<_ChapterCacheKey, Future<List<String>>> _chapterCache =
@@ -66,6 +67,7 @@ class BookParsingService {
         return await Isolate.run(() async {
           final cache = File(_cachePath(filePath));
           if (await cache.exists()) {
+            // UTF-16 缓存按字符偏移随机读取，切章时无需重新解码整本小说。
             final safeStart = startOffset.clamp(0, endOffset);
             final length = (endOffset - safeStart).clamp(0, endOffset);
             final handle = await cache.open();

@@ -5,9 +5,8 @@ import 'dart:isolate';
 const defaultTextChunkSize = 4800;
 const _maximumTextChunkSize = 6400;
 
-/// Splits a novel into moderately sized render units while preferring paragraph
-/// boundaries. Only the visible units are laid out by ListView, which avoids a
-/// single multi-megabyte RenderParagraph blocking the UI thread.
+/// 将小说拆分为适合渲染的文本块，并尽量保持段落边界。
+/// ListView 只布局可见文本块，避免超大的 RenderParagraph 阻塞界面线程。
 List<String> splitTextIntoChunks(
   String content, {
   int targetSize = defaultTextChunkSize,

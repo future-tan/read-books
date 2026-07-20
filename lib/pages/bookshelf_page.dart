@@ -35,7 +35,7 @@ class _BookshelfPageState extends ConsumerState<BookshelfPage> {
       await ref.read(bookshelfControllerProvider.notifier).importBook();
       if (mounted) _showMessage('小说已加入书架');
     } on ImportCancelledException {
-      // Closing the system picker is an intentional no-op.
+      // 用户关闭系统文件选择器时无需显示错误提示。
     } on ImportException catch (error) {
       if (mounted) _showMessage(error.message);
     } on Object {

@@ -139,6 +139,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
     }
     final viewportTop = viewportBox.localToGlobal(Offset.zero).dy;
     final viewportBottom = viewportTop + viewportBox.size.height;
+    // 使用视口顶部首个可见文本块估算字符锚点，比整章滚动百分比更稳定。
     ({int index, double top, double height})? firstVisible;
     for (final entry in _chunkKeys.entries) {
       final box = entry.value.currentContext?.findRenderObject();
@@ -265,6 +266,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
       _scrollController.jumpTo(
         math.min(offset, _scrollController.position.maxScrollExtent),
       );
+      // 首次跳转让目标文本块进入布局范围，下一帧再按块内字符位置精确校准。
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && _scrollController.hasClients && chunks.isNotEmpty) {
           _refineCharacterRestore(chapter, chunks, withinChapter);

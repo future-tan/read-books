@@ -66,7 +66,7 @@ DecodedText decodeTextBytes(
       encoding: TextEncoding.utf8,
     );
   } on FormatException {
-    // Legacy Chinese encodings are ranked below using text plausibility.
+    // UTF-8 严格解码失败后，再根据文本可信度判断传统中文编码。
   }
 
   final candidates = <DecodedText>[
@@ -80,7 +80,7 @@ DecodedText decodeTextBytes(
       DecodedText(text: Big5.decode(bytes), encoding: TextEncoding.big5),
     );
   } on Object {
-    // Invalid Big5 byte sequences are intentionally excluded.
+    // 无效的 Big5 字节序列不参与候选编码排序。
   }
   if (candidates.isEmpty) {
     throw const FormatException('无法识别文本编码');
