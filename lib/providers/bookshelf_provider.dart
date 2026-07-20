@@ -68,7 +68,7 @@ class BookshelfController extends AsyncNotifier<List<Book>> {
     final repository = ref.read(bookRepositoryProvider);
     await repository.migrateLegacyBooks();
     final books = await repository.loadBooks();
-    Future.microtask(() => _parsePendingBooks(books));
+    Future.microtask(() => _resumeIncompleteBooks(books));
     return books;
   }
 
@@ -82,9 +82,11 @@ class BookshelfController extends AsyncNotifier<List<Book>> {
     await parseBook(imported.id);
   }
 
-  Future<void> _parsePendingBooks(List<Book> books) async {
+  Future<void> _resumeIncompleteBooks(List<Book> books) async {
     for (final book in books.where(
-      (book) => book.parseStatus == BookParseStatus.pending,
+      (book) =>
+          book.parseStatus == BookParseStatus.pending ||
+          book.parseStatus == BookParseStatus.parsing,
     )) {
       if (!ref.mounted) return;
       await parseBook(book.id);

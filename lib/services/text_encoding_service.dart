@@ -75,12 +75,14 @@ DecodedText decodeTextBytes(
       encoding: TextEncoding.gbk,
     ),
   ];
-  try {
-    candidates.add(
-      DecodedText(text: Big5.decode(bytes), encoding: TextEncoding.big5),
-    );
-  } on Object {
-    // 无效的 Big5 字节序列不参与候选编码排序。
+  if (_isStructurallyValidBig5(bytes)) {
+    try {
+      candidates.add(
+        DecodedText(text: Big5.decode(bytes), encoding: TextEncoding.big5),
+      );
+    } on Object {
+      // 无效的 Big5 字节序列不参与候选编码排序。
+    }
   }
   if (candidates.isEmpty) {
     throw const FormatException('无法识别文本编码');
@@ -169,6 +171,27 @@ bool _startsWith(Uint8List bytes, List<int> prefix) {
   if (bytes.length < prefix.length) return false;
   for (var index = 0; index < prefix.length; index++) {
     if (bytes[index] != prefix[index]) return false;
+  }
+  return true;
+}
+
+bool _isStructurallyValidBig5(Uint8List bytes) {
+  var index = 0;
+  while (index < bytes.length) {
+    final first = bytes[index];
+    if (first <= 0x7F) {
+      index++;
+      continue;
+    }
+    if (first < 0x81 || first > 0xFE || index + 1 >= bytes.length) {
+      return false;
+    }
+    final second = bytes[index + 1];
+    final validTrail =
+        (second >= 0x40 && second <= 0x7E) ||
+        (second >= 0xA1 && second <= 0xFE);
+    if (!validTrail) return false;
+    index += 2;
   }
   return true;
 }

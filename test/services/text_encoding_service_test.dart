@@ -68,6 +68,16 @@ void main() {
     expect(big5Result.encoding, TextEncoding.big5);
   });
 
+  test('skips Big5 decoding when GBK contains an invalid Big5 trail byte', () {
+    const content = '这是我们的长篇小说，梼的故事从这里开始。';
+    final result = decodeTextBytes(
+      Uint8List.fromList(fast_gbk.gbk.encode(content)),
+    );
+
+    expect(result.text, content);
+    expect(result.encoding, anyOf(TextEncoding.gbk, TextEncoding.gb2312));
+  });
+
   test('rejects implausible binary data so the UI can request an encoding', () {
     final bytes = Uint8List.fromList([
       0x81,
