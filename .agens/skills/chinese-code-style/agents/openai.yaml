@@ -1,0 +1,4 @@
+interface:
+  display_name: "中文代码风格"
+  short_description: "统一项目代码注释、开发日志与必要说明的中文书写规范"
+  default_prompt: "Use $chinese-code-style to ensure all necessary code comments and developer logs are written in Chinese."
