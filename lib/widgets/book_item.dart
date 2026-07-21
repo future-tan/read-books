@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
 import '../models/book.dart';
+import 'book_cover_image.dart';
 
 class BookItem extends StatelessWidget {
   const BookItem({
@@ -49,10 +50,7 @@ class BookItem extends StatelessWidget {
                       borderRadius: const BorderRadius.vertical(
                         top: Radius.circular(14),
                       ),
-                      child: Image.asset(
-                        'assets/covers/cover_${book.coverIndex}.webp',
-                        fit: BoxFit.cover,
-                      ),
+                      child: BookCoverImage(book: book),
                     ),
                     Positioned(
                       top: 5,
@@ -116,13 +114,46 @@ class BookItem extends StatelessWidget {
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Text(
+                  book.author?.trim().isNotEmpty == true
+                      ? book.author!
+                      : '未知作者',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppColors.muted,
+                    fontSize: 10,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
                 child: Row(
                   children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 5,
+                        vertical: 1,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.readingPaper,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(
+                        book.fileType.name.toUpperCase(),
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: AppColors.amberDark,
+                          fontSize: 9,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 5),
                     Expanded(
                       child: Text(
                         book.parseStatus == BookParseStatus.parsing
                             ? '正在生成目录…'
-                            : 'TXT · ${book.totalChapters}章',
+                            : '${book.totalChapters}章',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(
@@ -130,7 +161,6 @@ class BookItem extends StatelessWidget {
                         ).textTheme.bodySmall?.copyWith(fontSize: 10),
                       ),
                     ),
-                    const SizedBox(width: 3),
                     Text(
                       '$progress%',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(

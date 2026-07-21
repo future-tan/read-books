@@ -7,6 +7,7 @@ import '../models/book.dart';
 import '../providers/bookshelf_provider.dart';
 import '../services/text_encoding_service.dart';
 import '../utils/formatters.dart';
+import '../widgets/book_cover_image.dart';
 
 class BookDetailPage extends ConsumerWidget {
   const BookDetailPage({super.key, required this.bookId});
@@ -107,6 +108,16 @@ class _DetailBodyState extends ConsumerState<_DetailBody> {
     if (mounted) context.go('/');
   }
 
+  void _continueReading() {
+    if (widget.book.fileType == BookFileType.epub) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('EPUB 阅读功能正在开发中。')));
+      return;
+    }
+    context.push('/reader/${widget.book.id}');
+  }
+
   String _date(DateTime? value) {
     if (value == null) return '尚未阅读';
     return '${value.year}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')} '
@@ -130,12 +141,7 @@ class _DetailBodyState extends ConsumerState<_DetailBody> {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(14),
-              child: Image.asset(
-                'assets/covers/cover_${book.coverIndex}.webp',
-                width: 108,
-                height: 150,
-                fit: BoxFit.cover,
-              ),
+              child: BookCoverImage(book: book, width: 108, height: 150),
             ),
             const SizedBox(width: 18),
             Expanded(
@@ -147,14 +153,23 @@ class _DetailBodyState extends ConsumerState<_DetailBody> {
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                   const SizedBox(height: 8),
-                  Text('TXT · ${formatFileSize(book.fileSize)}'),
+                  Text(
+                    book.author?.trim().isNotEmpty == true
+                        ? book.author!
+                        : '未知作者',
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${book.fileType.name.toUpperCase()} · ${formatFileSize(book.fileSize)}',
+                  ),
                   const SizedBox(height: 4),
                   Text('阅读进度 ${(book.progress * 100).toStringAsFixed(1)}%'),
                   const SizedBox(height: 16),
                   FilledButton(
-                    onPressed: book.isReady
-                        ? () => context.push('/reader/${book.id}')
-                        : null,
+                    onPressed: book.isReady ? _continueReading : null,
                     child: const Text('继续阅读'),
                   ),
                 ],
@@ -166,13 +181,26 @@ class _DetailBodyState extends ConsumerState<_DetailBody> {
         Card(
           child: Column(
             children: [
+              _InfoRow(label: '文件类型', value: book.fileType.name.toUpperCase()),
               _InfoRow(
-                label: '文本编码',
-                value: TextEncoding.fromId(book.encoding).label,
+                label: '作者',
+                value: book.author?.trim().isNotEmpty == true
+                    ? book.author!
+                    : '未知作者',
               ),
+              if (book.fileType == BookFileType.txt)
+                _InfoRow(
+                  label: '文本编码',
+                  value: TextEncoding.fromId(book.encoding).label,
+                ),
               _InfoRow(label: '解析状态', value: status),
-              _InfoRow(label: '字符数', value: '${book.totalCharacters}'),
+              if (book.fileType == BookFileType.txt)
+                _InfoRow(label: '字符数', value: '${book.totalCharacters}'),
               _InfoRow(label: '章节数', value: '${book.totalChapters}'),
+              if (book.description?.trim().isNotEmpty == true)
+                _InfoRow(label: '描述', value: book.description!),
+              if (book.language?.trim().isNotEmpty == true)
+                _InfoRow(label: '语言', value: book.language!),
               _InfoRow(label: '导入时间', value: _date(book.createdAt)),
               _InfoRow(
                 label: '最近阅读',
@@ -190,21 +218,23 @@ class _DetailBodyState extends ConsumerState<_DetailBody> {
           ),
         ],
         const SizedBox(height: 18),
-        OutlinedButton.icon(
-          onPressed: _working ? null : _selectEncoding,
-          icon: const Icon(Icons.translate_rounded),
-          label: const Text('重新选择编码'),
-        ),
-        OutlinedButton.icon(
-          onPressed: _working ? null : _reparse,
-          icon: _working
-              ? const SizedBox.square(
-                  dimension: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Icon(Icons.refresh_rounded),
-          label: const Text('自动检测并重新解析'),
-        ),
+        if (book.fileType == BookFileType.txt) ...[
+          OutlinedButton.icon(
+            onPressed: _working ? null : _selectEncoding,
+            icon: const Icon(Icons.translate_rounded),
+            label: const Text('重新选择编码'),
+          ),
+          OutlinedButton.icon(
+            onPressed: _working ? null : _reparse,
+            icon: _working
+                ? const SizedBox.square(
+                    dimension: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.refresh_rounded),
+            label: const Text('自动检测并重新解析'),
+          ),
+        ],
         TextButton.icon(
           onPressed: _working ? null : _delete,
           style: TextButton.styleFrom(

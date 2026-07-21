@@ -22,6 +22,7 @@ class Books extends Table {
   TextColumn get coverPath => text().nullable()();
   TextColumn get description => text().nullable()();
   TextColumn get language => text().nullable()();
+  TextColumn get fileHash => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -77,7 +78,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.defaults() : super(driftDatabase(name: 'novel_reader'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -102,6 +103,9 @@ class AppDatabase extends _$AppDatabase {
           readingProgressEntries,
           readingProgressEntries.epubCfi,
         );
+      }
+      if (from < 3) {
+        await migrator.addColumn(books, books.fileHash);
       }
     },
     beforeOpen: (details) async {

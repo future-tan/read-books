@@ -74,19 +74,31 @@ class BookshelfController extends AsyncNotifier<List<Book>> {
 
   Future<void> importBook() async {
     final books = state.value ?? const <Book>[];
-    final imported = await ref
-        .read(fileImportServiceProvider)
-        .pickAndImport(books);
-    await ref.read(bookRepositoryProvider).insertBook(imported);
-    state = AsyncData([imported, ...books]);
-    await parseBook(imported.id);
+    final service = ref.read(fileImportServiceProvider);
+    final prepared = await service.pickAndPrepare(books);
+    final repository = ref.read(bookRepositoryProvider);
+    try {
+      if (prepared.book.fileType == BookFileType.epub) {
+        await repository.insertEpubBook(prepared.book, prepared.chapters);
+      } else {
+        await repository.insertBook(prepared.book);
+      }
+    } on Object {
+      await service.rollback(prepared);
+      throw const ImportException('导入失败，请稍后重试。');
+    }
+    state = AsyncData([prepared.book, ...books]);
+    if (prepared.book.fileType == BookFileType.txt) {
+      await parseBook(prepared.book.id);
+    }
   }
 
   Future<void> _resumeIncompleteBooks(List<Book> books) async {
     for (final book in books.where(
       (book) =>
-          book.parseStatus == BookParseStatus.pending ||
-          book.parseStatus == BookParseStatus.parsing,
+          book.fileType == BookFileType.txt &&
+          (book.parseStatus == BookParseStatus.pending ||
+              book.parseStatus == BookParseStatus.parsing),
     )) {
       if (!ref.mounted) return;
       await parseBook(book.id);
@@ -99,7 +111,7 @@ class BookshelfController extends AsyncNotifier<List<Book>> {
   }) async {
     final repository = ref.read(bookRepositoryProvider);
     final book = await repository.getBook(bookId);
-    if (book == null) return;
+    if (book == null || book.fileType != BookFileType.txt) return;
     final oldProgress = await repository.loadProgress(bookId);
     await repository.markParsing(bookId);
     await _reloadBooks();

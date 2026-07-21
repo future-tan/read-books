@@ -27,6 +27,7 @@ class Book {
     this.coverPath,
     this.description,
     this.language,
+    this.fileHash,
   });
 
   final String id;
@@ -48,6 +49,7 @@ class Book {
   final String? coverPath;
   final String? description;
   final String? language;
+  final String? fileHash;
 
   bool get isReady => parseStatus == BookParseStatus.ready;
 
@@ -72,10 +74,12 @@ class Book {
     String? coverPath,
     String? description,
     String? language,
+    String? fileHash,
     bool clearAuthor = false,
     bool clearCoverPath = false,
     bool clearDescription = false,
     bool clearLanguage = false,
+    bool clearFileHash = false,
   }) {
     return Book(
       id: id ?? this.id,
@@ -97,6 +101,7 @@ class Book {
       coverPath: clearCoverPath ? null : coverPath ?? this.coverPath,
       description: clearDescription ? null : description ?? this.description,
       language: clearLanguage ? null : language ?? this.language,
+      fileHash: clearFileHash ? null : fileHash ?? this.fileHash,
     );
   }
 
@@ -120,6 +125,7 @@ class Book {
     'coverPath': coverPath,
     'description': description,
     'language': language,
+    'fileHash': fileHash,
   };
 
   factory Book.fromJson(Map<String, Object?> json) {
@@ -148,6 +154,7 @@ class Book {
       coverPath: json['coverPath'] as String?,
       description: json['description'] as String?,
       language: json['language'] as String?,
+      fileHash: json['fileHash'] as String?,
     );
   }
 }

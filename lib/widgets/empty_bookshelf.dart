@@ -3,9 +3,14 @@ import 'package:flutter/material.dart';
 import '../app/theme.dart';
 
 class EmptyBookshelf extends StatelessWidget {
-  const EmptyBookshelf({super.key, required this.onImport});
+  const EmptyBookshelf({
+    super.key,
+    required this.onImport,
+    this.isImporting = false,
+  });
 
   final VoidCallback onImport;
+  final bool isImporting;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +37,7 @@ class EmptyBookshelf extends StatelessWidget {
             Text('暂无书籍', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 8),
             Text(
-              '从手机中选择一本 UTF-8 编码的 TXT 小说，开始你的离线阅读。',
+              '从手机中选择 TXT 或 EPUB 书籍，加入你的离线书架。',
               textAlign: TextAlign.center,
               style: Theme.of(
                 context,
@@ -40,9 +45,14 @@ class EmptyBookshelf extends StatelessWidget {
             ),
             const SizedBox(height: 28),
             FilledButton.icon(
-              onPressed: onImport,
-              icon: const Icon(Icons.add_rounded),
-              label: const Text('导入 TXT 小说'),
+              onPressed: isImporting ? null : onImport,
+              icon: isImporting
+                  ? const SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.add_rounded),
+              label: Text(isImporting ? '正在导入…' : '导入 TXT / EPUB'),
             ),
           ],
         ),

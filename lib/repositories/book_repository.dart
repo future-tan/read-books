@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../database/app_database.dart';
 import '../models/book.dart';
 import '../models/chapter.dart';
+import '../models/epub_import.dart';
 import '../models/reading_progress.dart';
 import '../services/book_parsing_service.dart';
 
@@ -118,6 +119,7 @@ class BookRepository {
               coverPath: Value(book.coverPath),
               description: Value(book.description),
               language: Value(book.language),
+              fileHash: Value(book.fileHash),
             ),
           );
       await database
@@ -128,6 +130,57 @@ class BookRepository {
               updatedAt: book.createdAt,
             ),
           );
+    });
+  }
+
+  Future<void> insertEpubBook(Book book, List<EpubChapterData> chapters) async {
+    await database.transaction(() async {
+      await database
+          .into(database.books)
+          .insert(
+            BooksCompanion.insert(
+              id: book.id,
+              name: book.name,
+              filePath: book.filePath,
+              fileSize: book.fileSize,
+              encoding: Value(book.encoding),
+              totalCharacters: Value(book.totalCharacters),
+              totalChapters: Value(chapters.length),
+              createdAt: book.createdAt,
+              lastReadAt: Value(book.lastReadAt),
+              coverIndex: Value(book.coverIndex),
+              parseStatus: const Value('ready'),
+              parseError: const Value(null),
+              fileType: const Value('epub'),
+              author: Value(book.author),
+              coverPath: Value(book.coverPath),
+              description: Value(book.description),
+              language: Value(book.language),
+              fileHash: Value(book.fileHash),
+            ),
+          );
+      await database
+          .into(database.readingProgressEntries)
+          .insert(
+            ReadingProgressEntriesCompanion.insert(
+              bookId: book.id,
+              updatedAt: book.createdAt,
+            ),
+          );
+      await database.batch((batch) {
+        batch.insertAll(database.chapters, [
+          for (final chapter in chapters)
+            ChaptersCompanion.insert(
+              bookId: book.id,
+              chapterIndex: chapter.chapterIndex,
+              title: chapter.title,
+              startOffset: 0,
+              endOffset: 0,
+              sourceHref: Value(chapter.sourceHref),
+              epubCfi: Value(chapter.epubCfi),
+            ),
+        ]);
+      });
     });
   }
 
@@ -199,6 +252,8 @@ class BookRepository {
           title: row.title,
           startOffset: row.startOffset,
           endOffset: row.endOffset,
+          sourceHref: row.sourceHref,
+          epubCfi: row.epubCfi,
         ),
     ];
   }
@@ -242,6 +297,17 @@ class BookRepository {
     if (await file.exists()) await file.delete();
     final cache = File('${book.filePath}.utf16cache');
     if (await cache.exists()) await cache.delete();
+    final coverPath = book.coverPath;
+    if (coverPath != null) {
+      final cover = File(coverPath);
+      if (await cover.exists()) await cover.delete();
+    }
+    if (book.fileType == BookFileType.epub) {
+      final directory = File(book.filePath).parent;
+      if (await directory.exists() && (await directory.list().isEmpty)) {
+        await directory.delete();
+      }
+    }
   }
 
   Book _toBook(BookRecord row, ReadingProgressRecord? progress) {
@@ -268,6 +334,7 @@ class BookRepository {
       coverPath: row.coverPath,
       description: row.description,
       language: row.language,
+      fileHash: row.fileHash,
     );
   }
 

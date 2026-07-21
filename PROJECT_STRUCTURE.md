@@ -94,6 +94,7 @@ StatefulShellRoute.indexedStack
 | `lib/models/reader_location.dart` | 定义统一阅读位置，包括 TXT 偏移和为 EPUB 预留的定位字段。 |
 | `lib/models/book_search_result.dart` | 定义阅读器全文搜索结果及其书籍、章节和位置上下文。 |
 | `lib/models/reader_settings.dart` | 定义字号、行高、页边距、昼夜模式和阅读背景等阅读设置。 |
+| `lib/models/epub_import.dart` | 定义 EPUB 导入解析阶段使用的章节数据和整书解析结果。 |
 
 ### 3.4 页面：`lib/pages/`
 
@@ -137,6 +138,7 @@ StatefulShellRoute.indexedStack
 | `lib/services/book_parsing_service.dart` | 在 Isolate 中完成大文件读取、编码识别、章节解析和 UTF-16 随机读取缓存生成；按偏移加载章节并维护内存缓存。 |
 | `lib/services/txt_reader_service.dart` | 提供旧式 TXT 整文件验证、读取和按自然段分块能力，兼顾最大文本块大小。 |
 | `lib/services/reader_settings_service.dart` | 使用 SharedPreferences 读取和保存全局阅读设置。 |
+| `lib/services/epub_import_service.dart` | 解析 EPUB 元数据、目录、正文和封面，并区分损坏文件与加密文件错误。 |
 
 ### 3.9 通用工具：`lib/utils/`
 
@@ -152,6 +154,7 @@ StatefulShellRoute.indexedStack
 | `lib/widgets/book_item.dart` | 三列书架中的单本书组件；展示封面、名称、进度，并提供详情和删除操作。 |
 | `lib/widgets/empty_bookshelf.dart` | 空书架引导界面，提示用户导入第一本 TXT 小说。 |
 | `lib/widgets/reader_settings_panel.dart` | 阅读器设置面板；调整字号、行高、边距、主题和阅读背景。 |
+| `lib/widgets/book_cover_image.dart` | 统一展示书籍本地封面，并在无封面或加载失败时提供回退样式。 |
 
 ## 四、测试：`test/`
 
@@ -172,6 +175,7 @@ StatefulShellRoute.indexedStack
 | `test/providers/bookshelf_provider_test.dart` | 验证应用重启后可恢复处于解析中的 TXT 任务。 |
 | `test/database/app_database_migration_test.dart` | 验证 Drift 数据库从 v1 原地升级到 v2，并保留旧数据和新增字段默认值。 |
 | `test/repositories/book_repository_migration_test.dart` | 验证旧版 `books_v1` 数据成功迁移到 Drift 后再清理旧 JSON。 |
+| `test/repositories/epub_book_repository_test.dart` | 验证 EPUB 元数据、章节和封面信息能够通过书籍仓库正确持久化。 |
 | `test/reader/txt_reader_engine_test.dart` | 验证 TXT 阅读器打开、章节跳转、内容加载、位置保存和恢复。 |
 
 ### 4.3 服务测试
@@ -182,6 +186,9 @@ StatefulShellRoute.indexedStack
 | `test/services/chapter_parser_test.dart` | 覆盖多种章节标题规则、偏移范围和无章节回退行为。 |
 | `test/services/book_parsing_service_test.dart` | 验证后台 Isolate 解析、缓存随机读取、重复解析和真实 50MB TXT 不阻塞 UI。 |
 | `test/services/txt_reader_service_test.dart` | 验证 TXT 校验、读取和文本分块行为。 |
+| `test/services/epub_import_service_test.dart` | 验证 EPUB 元数据、目录、正文、封面及异常文件解析行为。 |
+| `test/services/file_import_service_epub_test.dart` | 验证文件导入服务对 EPUB 文件的选择、复制和初始记录创建。 |
+| `test/helpers/epub_fixture.dart` | 为 EPUB 单元测试生成可控的最小 EPUB 测试文件和资源。 |
 
 ### 4.4 视觉回归测试：`test/visual/`
 
@@ -239,7 +246,7 @@ StatefulShellRoute.indexedStack
 | `android/app/src/main/AndroidManifest.xml` | Android 正式应用清单；声明应用、Activity、主题和系统能力。 |
 | `android/app/src/debug/AndroidManifest.xml` | Debug 构建专用清单覆盖项。 |
 | `android/app/src/profile/AndroidManifest.xml` | Profile 构建专用清单覆盖项。 |
-| `android/app/src/main/kotlin/com/example/novel_reader/MainActivity.kt` | Flutter Android 主 Activity，是原生应用启动入口。 |
+| `android/app/src/main/kotlin/com/tpbook/www/MainActivity.kt` | Flutter Android 主 Activity，是原生应用启动入口；包名与 Android App ID `com.tpbook.www` 一致。 |
 | `android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java` | Flutter 自动生成的 Android 插件注册代码，不应手工修改。 |
 | `android/app/src/main/cpp/CMakeLists.txt` | 使用项目内 SQLite 源码构建 Android `libsqlite3.so`，供 Drift/sqlite3 使用。 |
 

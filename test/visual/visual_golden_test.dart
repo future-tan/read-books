@@ -18,10 +18,32 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   final now = DateTime(2026, 7, 17, 15, 30);
   final books = [
-    _book('1', '长安十二时辰', 1, 0.62, now),
-    _book('2', '人间失格', 2, 0.24, now.subtract(const Duration(hours: 2))),
-    _book('3', '雪中悍刀行', 3, 0.08, now.subtract(const Duration(days: 1))),
-    _book('4', '月亮与六便士', 4, 0.41, now.subtract(const Duration(days: 3))),
+    _book('1', '长安十二时辰', 1, 0.62, now, author: '马伯庸'),
+    _book(
+      '2',
+      '人间失格',
+      2,
+      0.24,
+      now.subtract(const Duration(hours: 2)),
+      author: '太宰治',
+      fileType: BookFileType.epub,
+    ),
+    _book(
+      '3',
+      '雪中悍刀行',
+      3,
+      0.08,
+      now.subtract(const Duration(days: 1)),
+      author: '烽火戏诸侯',
+    ),
+    _book(
+      '4',
+      '月亮与六便士',
+      4,
+      0.41,
+      now.subtract(const Duration(days: 3)),
+      author: '毛姆',
+    ),
   ];
 
   setUp(() {
@@ -144,8 +166,10 @@ Book _book(
   String name,
   int coverIndex,
   double progress,
-  DateTime lastReadAt,
-) {
+  DateTime lastReadAt, {
+  String? author,
+  BookFileType fileType = BookFileType.txt,
+}) {
   return Book(
     id: id,
     name: name,
@@ -156,6 +180,10 @@ Book _book(
     createdAt: DateTime(2026, 7, 1),
     lastReadAt: lastReadAt,
     coverIndex: coverIndex,
+    author: author,
+    fileType: fileType,
+    totalChapters: 12,
+    parseStatus: BookParseStatus.ready,
   );
 }
 

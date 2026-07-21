@@ -6,6 +6,8 @@ class BookChapter {
     required this.title,
     required this.startOffset,
     required this.endOffset,
+    this.sourceHref,
+    this.epubCfi,
   });
 
   final int id;
@@ -14,6 +16,8 @@ class BookChapter {
   final String title;
   final int startOffset;
   final int endOffset;
+  final String? sourceHref;
+  final String? epubCfi;
 
   int get length => endOffset - startOffset;
 }

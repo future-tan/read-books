@@ -195,6 +195,17 @@ class $BooksTable extends Books with TableInfo<$BooksTable, BookRecord> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _fileHashMeta = const VerificationMeta(
+    'fileHash',
+  );
+  @override
+  late final GeneratedColumn<String> fileHash = GeneratedColumn<String>(
+    'file_hash',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -214,6 +225,7 @@ class $BooksTable extends Books with TableInfo<$BooksTable, BookRecord> {
     coverPath,
     description,
     language,
+    fileHash,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -351,6 +363,12 @@ class $BooksTable extends Books with TableInfo<$BooksTable, BookRecord> {
         language.isAcceptableOrUnknown(data['language']!, _languageMeta),
       );
     }
+    if (data.containsKey('file_hash')) {
+      context.handle(
+        _fileHashMeta,
+        fileHash.isAcceptableOrUnknown(data['file_hash']!, _fileHashMeta),
+      );
+    }
     return context;
   }
 
@@ -428,6 +446,10 @@ class $BooksTable extends Books with TableInfo<$BooksTable, BookRecord> {
         DriftSqlType.string,
         data['${effectivePrefix}language'],
       ),
+      fileHash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}file_hash'],
+      ),
     );
   }
 
@@ -455,6 +477,7 @@ class BookRecord extends DataClass implements Insertable<BookRecord> {
   final String? coverPath;
   final String? description;
   final String? language;
+  final String? fileHash;
   const BookRecord({
     required this.id,
     required this.name,
@@ -473,6 +496,7 @@ class BookRecord extends DataClass implements Insertable<BookRecord> {
     this.coverPath,
     this.description,
     this.language,
+    this.fileHash,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -505,6 +529,9 @@ class BookRecord extends DataClass implements Insertable<BookRecord> {
     }
     if (!nullToAbsent || language != null) {
       map['language'] = Variable<String>(language);
+    }
+    if (!nullToAbsent || fileHash != null) {
+      map['file_hash'] = Variable<String>(fileHash);
     }
     return map;
   }
@@ -540,6 +567,9 @@ class BookRecord extends DataClass implements Insertable<BookRecord> {
       language: language == null && nullToAbsent
           ? const Value.absent()
           : Value(language),
+      fileHash: fileHash == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fileHash),
     );
   }
 
@@ -566,6 +596,7 @@ class BookRecord extends DataClass implements Insertable<BookRecord> {
       coverPath: serializer.fromJson<String?>(json['coverPath']),
       description: serializer.fromJson<String?>(json['description']),
       language: serializer.fromJson<String?>(json['language']),
+      fileHash: serializer.fromJson<String?>(json['fileHash']),
     );
   }
   @override
@@ -589,6 +620,7 @@ class BookRecord extends DataClass implements Insertable<BookRecord> {
       'coverPath': serializer.toJson<String?>(coverPath),
       'description': serializer.toJson<String?>(description),
       'language': serializer.toJson<String?>(language),
+      'fileHash': serializer.toJson<String?>(fileHash),
     };
   }
 
@@ -610,6 +642,7 @@ class BookRecord extends DataClass implements Insertable<BookRecord> {
     Value<String?> coverPath = const Value.absent(),
     Value<String?> description = const Value.absent(),
     Value<String?> language = const Value.absent(),
+    Value<String?> fileHash = const Value.absent(),
   }) => BookRecord(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -628,6 +661,7 @@ class BookRecord extends DataClass implements Insertable<BookRecord> {
     coverPath: coverPath.present ? coverPath.value : this.coverPath,
     description: description.present ? description.value : this.description,
     language: language.present ? language.value : this.language,
+    fileHash: fileHash.present ? fileHash.value : this.fileHash,
   );
   BookRecord copyWithCompanion(BooksCompanion data) {
     return BookRecord(
@@ -662,6 +696,7 @@ class BookRecord extends DataClass implements Insertable<BookRecord> {
           ? data.description.value
           : this.description,
       language: data.language.present ? data.language.value : this.language,
+      fileHash: data.fileHash.present ? data.fileHash.value : this.fileHash,
     );
   }
 
@@ -684,7 +719,8 @@ class BookRecord extends DataClass implements Insertable<BookRecord> {
           ..write('author: $author, ')
           ..write('coverPath: $coverPath, ')
           ..write('description: $description, ')
-          ..write('language: $language')
+          ..write('language: $language, ')
+          ..write('fileHash: $fileHash')
           ..write(')'))
         .toString();
   }
@@ -708,6 +744,7 @@ class BookRecord extends DataClass implements Insertable<BookRecord> {
     coverPath,
     description,
     language,
+    fileHash,
   );
   @override
   bool operator ==(Object other) =>
@@ -729,7 +766,8 @@ class BookRecord extends DataClass implements Insertable<BookRecord> {
           other.author == this.author &&
           other.coverPath == this.coverPath &&
           other.description == this.description &&
-          other.language == this.language);
+          other.language == this.language &&
+          other.fileHash == this.fileHash);
 }
 
 class BooksCompanion extends UpdateCompanion<BookRecord> {
@@ -750,6 +788,7 @@ class BooksCompanion extends UpdateCompanion<BookRecord> {
   final Value<String?> coverPath;
   final Value<String?> description;
   final Value<String?> language;
+  final Value<String?> fileHash;
   final Value<int> rowid;
   const BooksCompanion({
     this.id = const Value.absent(),
@@ -769,6 +808,7 @@ class BooksCompanion extends UpdateCompanion<BookRecord> {
     this.coverPath = const Value.absent(),
     this.description = const Value.absent(),
     this.language = const Value.absent(),
+    this.fileHash = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   BooksCompanion.insert({
@@ -789,6 +829,7 @@ class BooksCompanion extends UpdateCompanion<BookRecord> {
     this.coverPath = const Value.absent(),
     this.description = const Value.absent(),
     this.language = const Value.absent(),
+    this.fileHash = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name),
@@ -813,6 +854,7 @@ class BooksCompanion extends UpdateCompanion<BookRecord> {
     Expression<String>? coverPath,
     Expression<String>? description,
     Expression<String>? language,
+    Expression<String>? fileHash,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -833,6 +875,7 @@ class BooksCompanion extends UpdateCompanion<BookRecord> {
       if (coverPath != null) 'cover_path': coverPath,
       if (description != null) 'description': description,
       if (language != null) 'language': language,
+      if (fileHash != null) 'file_hash': fileHash,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -855,6 +898,7 @@ class BooksCompanion extends UpdateCompanion<BookRecord> {
     Value<String?>? coverPath,
     Value<String?>? description,
     Value<String?>? language,
+    Value<String?>? fileHash,
     Value<int>? rowid,
   }) {
     return BooksCompanion(
@@ -875,6 +919,7 @@ class BooksCompanion extends UpdateCompanion<BookRecord> {
       coverPath: coverPath ?? this.coverPath,
       description: description ?? this.description,
       language: language ?? this.language,
+      fileHash: fileHash ?? this.fileHash,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -933,6 +978,9 @@ class BooksCompanion extends UpdateCompanion<BookRecord> {
     if (language.present) {
       map['language'] = Variable<String>(language.value);
     }
+    if (fileHash.present) {
+      map['file_hash'] = Variable<String>(fileHash.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -959,6 +1007,7 @@ class BooksCompanion extends UpdateCompanion<BookRecord> {
           ..write('coverPath: $coverPath, ')
           ..write('description: $description, ')
           ..write('language: $language, ')
+          ..write('fileHash: $fileHash, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2189,6 +2238,7 @@ typedef $$BooksTableCreateCompanionBuilder =
       Value<String?> coverPath,
       Value<String?> description,
       Value<String?> language,
+      Value<String?> fileHash,
       Value<int> rowid,
     });
 typedef $$BooksTableUpdateCompanionBuilder =
@@ -2210,6 +2260,7 @@ typedef $$BooksTableUpdateCompanionBuilder =
       Value<String?> coverPath,
       Value<String?> description,
       Value<String?> language,
+      Value<String?> fileHash,
       Value<int> rowid,
     });
 
@@ -2351,6 +2402,11 @@ class $$BooksTableFilterComposer extends Composer<_$AppDatabase, $BooksTable> {
 
   ColumnFilters<String> get language => $composableBuilder(
     column: $table.language,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fileHash => $composableBuilder(
+    column: $table.fileHash,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2499,6 +2555,11 @@ class $$BooksTableOrderingComposer
     column: $table.language,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get fileHash => $composableBuilder(
+    column: $table.fileHash,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$BooksTableAnnotationComposer
@@ -2574,6 +2635,9 @@ class $$BooksTableAnnotationComposer
 
   GeneratedColumn<String> get language =>
       $composableBuilder(column: $table.language, builder: (column) => column);
+
+  GeneratedColumn<String> get fileHash =>
+      $composableBuilder(column: $table.fileHash, builder: (column) => column);
 
   Expression<T> chaptersRefs<T extends Object>(
     Expression<T> Function($$ChaptersTableAnnotationComposer a) f,
@@ -2675,6 +2739,7 @@ class $$BooksTableTableManager
                 Value<String?> coverPath = const Value.absent(),
                 Value<String?> description = const Value.absent(),
                 Value<String?> language = const Value.absent(),
+                Value<String?> fileHash = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BooksCompanion(
                 id: id,
@@ -2694,6 +2759,7 @@ class $$BooksTableTableManager
                 coverPath: coverPath,
                 description: description,
                 language: language,
+                fileHash: fileHash,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -2715,6 +2781,7 @@ class $$BooksTableTableManager
                 Value<String?> coverPath = const Value.absent(),
                 Value<String?> description = const Value.absent(),
                 Value<String?> language = const Value.absent(),
+                Value<String?> fileHash = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BooksCompanion.insert(
                 id: id,
@@ -2734,6 +2801,7 @@ class $$BooksTableTableManager
                 coverPath: coverPath,
                 description: description,
                 language: language,
+                fileHash: fileHash,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

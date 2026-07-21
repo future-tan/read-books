@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.novel_reader"
+    namespace = "com.tpbook.www"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -21,7 +21,7 @@ android {
 
     defaultConfig {
         // TODO：发布前替换为项目唯一的 Application ID。
-        applicationId = "com.example.novel_reader"
+        applicationId = "com.tpbook.www"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

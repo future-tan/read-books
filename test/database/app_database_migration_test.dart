@@ -4,7 +4,7 @@ import 'package:novel_reader/database/app_database.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 void main() {
-  test('migrates schema v1 to v2 without losing TXT data', () async {
+  test('migrates schema v1 to v3 without losing TXT data', () async {
     final sqlite = sqlite3.openInMemory();
     sqlite.execute('''
       PRAGMA foreign_keys = ON;
@@ -67,13 +67,14 @@ void main() {
         .select(database.readingProgressEntries)
         .getSingle();
 
-    expect(database.schemaVersion, 2);
+    expect(database.schemaVersion, 3);
     expect(book.id, 'legacy-txt');
     expect(book.fileType, 'txt');
     expect(book.author, isNull);
     expect(book.coverPath, isNull);
     expect(book.description, isNull);
     expect(book.language, isNull);
+    expect(book.fileHash, isNull);
     expect(chapter.id, 7);
     expect(chapter.startOffset, 0);
     expect(chapter.endOffset, 1200);

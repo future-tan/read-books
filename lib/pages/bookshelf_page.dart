@@ -88,7 +88,12 @@ class _BookshelfPageState extends ConsumerState<BookshelfPage> {
             onRetry: () => ref.invalidate(bookshelfControllerProvider),
           ),
           data: (books) {
-            if (books.isEmpty) return EmptyBookshelf(onImport: _importBook);
+            if (books.isEmpty) {
+              return EmptyBookshelf(
+                onImport: _importBook,
+                isImporting: _isImporting,
+              );
+            }
             final filtered = books.where((book) {
               return book.name.toLowerCase().contains(_query.toLowerCase());
             }).toList();
@@ -145,7 +150,13 @@ class _BookshelfPageState extends ConsumerState<BookshelfPage> {
                               final book = filtered[index];
                               return BookItem(
                                 book: book,
-                                onTap: () => context.push('/reader/${book.id}'),
+                                onTap: () {
+                                  if (book.fileType == BookFileType.epub) {
+                                    _showMessage('EPUB 阅读功能正在开发中。');
+                                  } else {
+                                    context.push('/reader/${book.id}');
+                                  }
+                                },
                                 onDetails: () =>
                                     context.push('/book/${book.id}'),
                                 onDelete: () => _confirmDelete(book),
@@ -169,12 +180,21 @@ class _BookshelfPageState extends ConsumerState<BookshelfPage> {
         ),
       ),
       floatingActionButton: booksAsync.value?.isNotEmpty == true
-          ? FloatingActionButton(
-              tooltip: '导入小说',
+          ? FloatingActionButton.extended(
+              tooltip: '导入 TXT / EPUB',
               onPressed: _isImporting ? null : _importBook,
               backgroundColor: AppColors.amber,
               foregroundColor: Colors.white,
-              child: const Icon(Icons.add_rounded),
+              icon: _isImporting
+                  ? const SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : const Icon(Icons.add_rounded),
+              label: Text(_isImporting ? '正在导入…' : '导入 TXT / EPUB'),
             )
           : null,
     );

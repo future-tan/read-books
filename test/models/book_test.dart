@@ -13,6 +13,7 @@ void main() {
       createdAt: DateTime(2026, 7, 17),
       lastReadAt: DateTime(2026, 7, 17, 14, 30),
       coverIndex: 3,
+      fileHash: 'abc123',
     );
 
     final restored = Book.fromJson(book.toJson());
@@ -20,5 +21,6 @@ void main() {
     expect(restored.progress, 0.42);
     expect(restored.scrollOffset, 812);
     expect(restored.coverIndex, 3);
+    expect(restored.fileHash, 'abc123');
   });
 }
