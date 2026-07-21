@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
 import '../models/book.dart';
-import '../utils/formatters.dart';
 
 class BookItem extends StatelessWidget {
   const BookItem({
@@ -26,16 +25,16 @@ class BookItem extends StatelessWidget {
       label: '${book.name}，阅读进度 $progress%',
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(14),
         child: Ink(
           decoration: BoxDecoration(
             color: AppColors.paperRaised,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(14),
             boxShadow: const [
               BoxShadow(
                 color: Color(0x0D2B2926),
-                blurRadius: 18,
-                offset: Offset(0, 7),
+                blurRadius: 12,
+                offset: Offset(0, 5),
               ),
             ],
           ),
@@ -48,7 +47,7 @@ class BookItem extends StatelessWidget {
                   children: [
                     ClipRRect(
                       borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(18),
+                        top: Radius.circular(14),
                       ),
                       child: Image.asset(
                         'assets/covers/cover_${book.coverIndex}.webp',
@@ -56,44 +55,48 @@ class BookItem extends StatelessWidget {
                       ),
                     ),
                     Positioned(
-                      top: 8,
-                      right: 8,
+                      top: 5,
+                      right: 5,
                       child: Material(
                         color: Colors.black.withValues(alpha: 0.32),
                         shape: const CircleBorder(),
-                        child: PopupMenuButton<String>(
-                          tooltip: '更多操作',
-                          icon: const Icon(
-                            Icons.more_horiz_rounded,
-                            size: 20,
-                            color: Colors.white,
+                        child: SizedBox.square(
+                          dimension: 34,
+                          child: PopupMenuButton<String>(
+                            tooltip: '更多操作',
+                            padding: EdgeInsets.zero,
+                            iconSize: 18,
+                            icon: const Icon(
+                              Icons.more_horiz_rounded,
+                              color: Colors.white,
+                            ),
+                            onSelected: (value) {
+                              if (value == 'details') onDetails();
+                              if (value == 'delete') onDelete();
+                            },
+                            itemBuilder: (context) => const [
+                              PopupMenuItem(
+                                value: 'details',
+                                child: Row(
+                                  children: [
+                                    Icon(Icons.info_outline_rounded),
+                                    SizedBox(width: 10),
+                                    Text('书籍详情'),
+                                  ],
+                                ),
+                              ),
+                              PopupMenuItem(
+                                value: 'delete',
+                                child: Row(
+                                  children: [
+                                    Icon(Icons.delete_outline_rounded),
+                                    SizedBox(width: 10),
+                                    Text('删除书籍'),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
-                          onSelected: (value) {
-                            if (value == 'details') onDetails();
-                            if (value == 'delete') onDelete();
-                          },
-                          itemBuilder: (context) => const [
-                            PopupMenuItem(
-                              value: 'details',
-                              child: Row(
-                                children: [
-                                  Icon(Icons.info_outline_rounded),
-                                  SizedBox(width: 10),
-                                  Text('书籍详情'),
-                                ],
-                              ),
-                            ),
-                            PopupMenuItem(
-                              value: 'delete',
-                              child: Row(
-                                children: [
-                                  Icon(Icons.delete_outline_rounded),
-                                  SizedBox(width: 10),
-                                  Text('删除书籍'),
-                                ],
-                              ),
-                            ),
-                          ],
                         ),
                       ),
                     ),
@@ -101,57 +104,54 @@ class BookItem extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+                padding: const EdgeInsets.fromLTRB(8, 7, 8, 2),
                 child: Text(
                   book.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleMedium,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text(
-                  book.parseStatus == BookParseStatus.parsing
-                      ? '正在生成目录…'
-                      : 'TXT · ${formatFileSize(book.fileSize)} · ${book.totalChapters}章',
-                  maxLines: 1,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(3),
-                  child: LinearProgressIndicator(
-                    value: book.progress,
-                    minHeight: 4,
-                    color: AppColors.amber,
-                    backgroundColor: AppColors.line,
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Flexible(
+                    Expanded(
                       child: Text(
-                        formatRecentTime(book.lastReadAt),
+                        book.parseStatus == BookParseStatus.parsing
+                            ? '正在生成目录…'
+                            : 'TXT · ${book.totalChapters}章',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodySmall,
+                        style: Theme.of(
+                          context,
+                        ).textTheme.bodySmall?.copyWith(fontSize: 10),
                       ),
                     ),
+                    const SizedBox(width: 3),
                     Text(
                       '$progress%',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: AppColors.amberDark,
+                        fontSize: 10,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                   ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 6, 8, 9),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(3),
+                  child: LinearProgressIndicator(
+                    value: book.progress,
+                    minHeight: 3,
+                    color: AppColors.amber,
+                    backgroundColor: AppColors.line,
+                  ),
                 ),
               ),
             ],

@@ -110,67 +110,77 @@ class _BookshelfPageState extends ConsumerState<BookshelfPage> {
             final filtered = books.where((book) {
               return book.name.toLowerCase().contains(_query.toLowerCase());
             }).toList();
-            return CustomScrollView(
-              slivers: [
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-                  sliver: SliverToBoxAdapter(
-                    child: TextField(
-                      controller: _searchController,
-                      onChanged: (value) =>
-                          setState(() => _query = value.trim()),
-                      decoration: const InputDecoration(
-                        hintText: '搜索书名',
-                        prefixIcon: Icon(Icons.search_rounded),
-                      ),
+            return Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
+                  child: TextField(
+                    key: const ValueKey('bookshelf-search'),
+                    controller: _searchController,
+                    onChanged: (value) => setState(() => _query = value.trim()),
+                    decoration: const InputDecoration(
+                      hintText: '搜索书名',
+                      prefixIcon: Icon(Icons.search_rounded, size: 20),
+                      isDense: true,
+                      contentPadding: EdgeInsets.symmetric(vertical: 12),
                     ),
                   ),
                 ),
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
-                  sliver: SliverToBoxAdapter(
-                    child: Row(
-                      children: [
-                        Text(
-                          _query.isEmpty ? '最近阅读' : '搜索结果',
-                          style: Theme.of(context).textTheme.titleLarge,
-                        ),
-                        const Spacer(),
-                        Text(
-                          '${filtered.length} 本',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                if (filtered.isEmpty)
-                  const SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Center(child: Text('没有找到匹配的书籍')),
-                  )
-                else
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-                    sliver: SliverGrid(
-                      delegate: SliverChildBuilderDelegate((context, index) {
-                        final book = filtered[index];
-                        return BookItem(
-                          book: book,
-                          onTap: () => context.push('/reader/${book.id}'),
-                          onDetails: () => context.push('/book/${book.id}'),
-                          onDelete: () => _confirmDelete(book),
-                        );
-                      }, childCount: filtered.length),
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            mainAxisSpacing: 18,
-                            crossAxisSpacing: 16,
-                            childAspectRatio: 0.57,
+                Expanded(
+                  child: CustomScrollView(
+                    slivers: [
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                        sliver: SliverToBoxAdapter(
+                          child: Row(
+                            children: [
+                              Text(
+                                _query.isEmpty ? '最近阅读' : '搜索结果',
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                              const Spacer(),
+                              Text(
+                                '${filtered.length} 本',
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ],
                           ),
-                    ),
+                        ),
+                      ),
+                      if (filtered.isEmpty)
+                        const SliverFillRemaining(
+                          hasScrollBody: false,
+                          child: Center(child: Text('没有找到匹配的书籍')),
+                        )
+                      else
+                        SliverPadding(
+                          padding: const EdgeInsets.fromLTRB(16, 2, 16, 24),
+                          sliver: SliverGrid(
+                            delegate: SliverChildBuilderDelegate((
+                              context,
+                              index,
+                            ) {
+                              final book = filtered[index];
+                              return BookItem(
+                                book: book,
+                                onTap: () => context.push('/reader/${book.id}'),
+                                onDetails: () =>
+                                    context.push('/book/${book.id}'),
+                                onDelete: () => _confirmDelete(book),
+                              );
+                            }, childCount: filtered.length),
+                            gridDelegate:
+                                const SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 3,
+                                  mainAxisSpacing: 12,
+                                  crossAxisSpacing: 10,
+                                  childAspectRatio: 0.62,
+                                ),
+                          ),
+                        ),
+                    ],
                   ),
+                ),
               ],
             );
           },

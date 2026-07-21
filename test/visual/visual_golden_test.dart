@@ -45,6 +45,17 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    final search = find.byKey(const ValueKey('bookshelf-search'));
+    expect(search, findsOneWidget);
+    expect(
+      find.ancestor(of: search, matching: find.byType(CustomScrollView)),
+      findsNothing,
+    );
+    final grid = tester.widget<SliverGrid>(find.byType(SliverGrid));
+    final gridDelegate =
+        grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
+    expect(gridDelegate.crossAxisCount, 3);
+
     await expectLater(
       find.byType(Scaffold),
       matchesGoldenFile('goldens/bookshelf-mobile.png'),
