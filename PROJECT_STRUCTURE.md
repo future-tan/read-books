@@ -46,14 +46,20 @@ StatefulShellRoute.indexedStack
 | `.idea/` | Android Studio / IntelliJ 的项目配置。 |
 | `.dart_tool/` | Dart 与 Flutter 自动生成的包解析、构建和工具缓存。 |
 | `build/` | Flutter、Gradle 和测试生成的构建产物，可安全重新生成。 |
+| `node_modules/` | `npm install` 生成的 Node 开发工具依赖，不提交到 Git。 |
 | `.git/` | Git 仓库元数据。 |
 | `.gitignore` | 规定不提交到 Git 的缓存、构建产物和本机配置。 |
+| `.gitattributes` | 固定 Husky hook 使用 LF 换行，保证 Windows 和 Unix 环境都能执行。 |
+| `.husky/` | Husky 管理的 Git hooks；提交时调用 commitlint 校验提交信息。 |
 | `.flutter-plugins-dependencies` | Flutter 自动生成的插件及其原生平台依赖清单。 |
 | `.metadata` | Flutter 工程版本、迁移记录和项目类型元数据。 |
 | `analysis_options.yaml` | Dart 静态分析规则入口，当前继承 `flutter_lints`。 |
 | `devtools_options.yaml` | Flutter DevTools 的项目级配置。 |
 | `pubspec.yaml` | 项目名称、版本、SDK 范围、依赖、资源和字体声明。 |
 | `pubspec.lock` | 锁定实际安装的 Dart/Flutter 依赖版本，保证环境可复现。 |
+| `package.json` | 声明 Husky、commitlint 开发依赖及 Node 工具脚本。 |
+| `package-lock.json` | 锁定 Node 开发工具的完整依赖树，保证安装结果可复现。 |
+| `commitlint.config.cjs` | commitlint 配置；显式声明允许的提交类型及中文注释，并限制标题最多 100 个字符。 |
 | `README.md` | 项目介绍、功能、运行方式、阶段实现和开发说明。 |
 | `PROJECT_STRUCTURE.md` | 本文件，记录当前真实目录与文件职责。 |
 | `novel_reader.iml` | IntelliJ 为 Flutter 根工程生成的模块配置。 |
@@ -377,14 +383,29 @@ StatefulShellRoute.indexedStack
 
 ## 十、开发工具与代理配置
 
-### 10.1 `.agens/`
+### 10.1 Git 提交规范
+
+| 文件 | 作用 |
+| --- | --- |
+| `.husky/commit-msg` | 每次创建 Git commit 时读取提交信息，并执行 commitlint。 |
+| `.husky/_/` | `npm install` / `npm run prepare` 自动生成的 Husky 运行文件，不应手工修改。 |
+
+提交信息采用 Conventional Commits 格式，例如：
+
+```text
+feat: 增加 EPUB 阅读支持
+fix(reader): 修复章节滚动位置恢复
+docs: 更新项目结构说明
+```
+
+### 10.2 `.agens/`
 
 | 文件 | 作用 |
 | --- | --- |
 | `.agens/skills/chinese-code-style/SKILL.md` | 中文代码风格辅助规则正文。 |
 | `.agens/skills/chinese-code-style/agents/openai.yaml` | 上述 Skill 的代理展示与调用配置。 |
 
-### 10.2 `.idea/`
+### 10.3 `.idea/`
 
 | 文件 | 作用 |
 | --- | --- |
@@ -399,6 +420,8 @@ StatefulShellRoute.indexedStack
 - 修改 Drift 表结构后，编辑 `lib/database/app_database.dart`，再运行 `dart run build_runner build --delete-conflicting-outputs` 更新 `app_database.g.dart`。
 - 不要手工编辑 `.dart_tool/`、`build/`、`android/.gradle/`、`android/.kotlin/` 和 `ios/Flutter/ephemeral/`。
 - `GeneratedPluginRegistrant.*`、`.flutter-plugins-dependencies`、`Generated.xcconfig` 和 `flutter_export_environment.sh` 由 Flutter 工具维护。
+- 修改 `package.json` 中的 Node 工具依赖后，应运行 `npm install` 并提交更新后的 `package-lock.json`。
+- 克隆仓库后运行 `npm install` 会通过 `prepare` 脚本自动安装 Husky hooks。
 - `android/local.properties` 含本机 SDK 路径，不应作为跨机器配置依据。
 - `tmp/` 中的资料可用于开发和验收，但运行时代码不得依赖这些文件。
 - 新增、删除或移动业务文件时，应同步更新本项目结构文档。
