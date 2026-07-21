@@ -161,6 +161,12 @@ npm install
 
 ## 运行说明
 
+原生启动页由 `flutter_native_splash` 生成，配置位于 `pubspec.yaml`。修改启动背景或图标后执行：
+
+```bash
+dart run flutter_native_splash:create
+```
+
 ### 查看可运行设备
 
 ```bash

@@ -199,6 +199,7 @@ StatefulShellRoute.indexedStack
 | 文件 | 作用 |
 | --- | --- |
 | `assets/app_icon.png` | 应用图标的高分辨率源图片，用于生成平台图标。 |
+| `assets/splash_logo.png` | 带透明留白的三层书页标识，专用于 Android 和 iOS 原生启动页。 |
 | `assets/covers/cover_1.webp` | 内置书籍封面样式 1。 |
 | `assets/covers/cover_2.webp` | 内置书籍封面样式 2。 |
 | `assets/covers/cover_3.webp` | 内置书籍封面样式 3。 |
@@ -248,13 +249,46 @@ StatefulShellRoute.indexedStack
 | --- | --- |
 | `android/app/src/main/res/drawable/launch_background.xml` | Android 旧版本启动背景。 |
 | `android/app/src/main/res/drawable-v21/launch_background.xml` | Android 5.0 及以上启动背景。 |
+| `android/app/src/main/res/drawable-night/launch_background.xml` | Android 夜间模式旧版本启动背景。 |
+| `android/app/src/main/res/drawable-night-v21/launch_background.xml` | Android 5.0 及以上夜间模式启动背景。 |
+| `android/app/src/main/res/drawable/background.png` | 日间启动页的暖纸色背景图片。 |
+| `android/app/src/main/res/drawable-v21/background.png` | Android 5.0 及以上日间启动页背景图片。 |
+| `android/app/src/main/res/drawable-night/background.png` | 夜间系统模式下仍保持一致的暖纸色启动背景。 |
+| `android/app/src/main/res/drawable-night-v21/background.png` | Android 5.0 及以上夜间系统模式启动背景。 |
 | `android/app/src/main/res/values/styles.xml` | 日间模式的启动主题和应用主题样式。 |
 | `android/app/src/main/res/values-night/styles.xml` | 夜间模式的启动主题和应用主题样式。 |
+| `android/app/src/main/res/values-v31/styles.xml` | Android 12 及以上日间原生 SplashScreen 主题。 |
+| `android/app/src/main/res/values-night-v31/styles.xml` | Android 12 及以上夜间原生 SplashScreen 主题。 |
 | `android/app/src/main/res/mipmap-mdpi/ic_launcher.png` | mdpi 密度的应用启动图标。 |
 | `android/app/src/main/res/mipmap-hdpi/ic_launcher.png` | hdpi 密度的应用启动图标。 |
 | `android/app/src/main/res/mipmap-xhdpi/ic_launcher.png` | xhdpi 密度的应用启动图标。 |
 | `android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png` | xxhdpi 密度的应用启动图标。 |
 | `android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png` | xxxhdpi 密度的应用启动图标。 |
+
+下列图片由 `flutter_native_splash` 生成；`splash.png` 用于 Android 11 及以下，`android12splash.png` 用于 Android 12 及以上：
+
+| 文件 | 作用 |
+| --- | --- |
+| `android/app/src/main/res/drawable-mdpi/splash.png` | mdpi 日间启动图标。 |
+| `android/app/src/main/res/drawable-hdpi/splash.png` | hdpi 日间启动图标。 |
+| `android/app/src/main/res/drawable-xhdpi/splash.png` | xhdpi 日间启动图标。 |
+| `android/app/src/main/res/drawable-xxhdpi/splash.png` | xxhdpi 日间启动图标。 |
+| `android/app/src/main/res/drawable-xxxhdpi/splash.png` | xxxhdpi 日间启动图标。 |
+| `android/app/src/main/res/drawable-night-mdpi/splash.png` | mdpi 夜间系统模式启动图标。 |
+| `android/app/src/main/res/drawable-night-hdpi/splash.png` | hdpi 夜间系统模式启动图标。 |
+| `android/app/src/main/res/drawable-night-xhdpi/splash.png` | xhdpi 夜间系统模式启动图标。 |
+| `android/app/src/main/res/drawable-night-xxhdpi/splash.png` | xxhdpi 夜间系统模式启动图标。 |
+| `android/app/src/main/res/drawable-night-xxxhdpi/splash.png` | xxxhdpi 夜间系统模式启动图标。 |
+| `android/app/src/main/res/drawable-mdpi/android12splash.png` | mdpi Android 12+ 启动图标。 |
+| `android/app/src/main/res/drawable-hdpi/android12splash.png` | hdpi Android 12+ 启动图标。 |
+| `android/app/src/main/res/drawable-xhdpi/android12splash.png` | xhdpi Android 12+ 启动图标。 |
+| `android/app/src/main/res/drawable-xxhdpi/android12splash.png` | xxhdpi Android 12+ 启动图标。 |
+| `android/app/src/main/res/drawable-xxxhdpi/android12splash.png` | xxxhdpi Android 12+ 启动图标。 |
+| `android/app/src/main/res/drawable-night-mdpi/android12splash.png` | mdpi 夜间系统模式 Android 12+ 启动图标。 |
+| `android/app/src/main/res/drawable-night-hdpi/android12splash.png` | hdpi 夜间系统模式 Android 12+ 启动图标。 |
+| `android/app/src/main/res/drawable-night-xhdpi/android12splash.png` | xhdpi 夜间系统模式 Android 12+ 启动图标。 |
+| `android/app/src/main/res/drawable-night-xxhdpi/android12splash.png` | xxhdpi 夜间系统模式 Android 12+ 启动图标。 |
+| `android/app/src/main/res/drawable-night-xxxhdpi/android12splash.png` | xxxhdpi 夜间系统模式 Android 12+ 启动图标。 |
 
 ### 6.4 Android 自动生成目录
 
@@ -308,7 +342,13 @@ StatefulShellRoute.indexedStack
 | `ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage.png` | 1x 启动图。 |
 | `ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@2x.png` | 2x 启动图。 |
 | `ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@3x.png` | 3x 启动图。 |
+| `ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImageDark.png` | 深色系统外观下的 1x 启动图。 |
+| `ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImageDark@2x.png` | 深色系统外观下的 2x 启动图。 |
+| `ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImageDark@3x.png` | 深色系统外观下的 3x 启动图。 |
 | `ios/Runner/Assets.xcassets/LaunchImage.imageset/README.md` | Flutter 默认启动图替换说明。 |
+| `ios/Runner/Assets.xcassets/LaunchBackground.imageset/Contents.json` | iOS 启动背景的日间/夜间资源映射。 |
+| `ios/Runner/Assets.xcassets/LaunchBackground.imageset/background.png` | iOS 日间暖纸色启动背景。 |
+| `ios/Runner/Assets.xcassets/LaunchBackground.imageset/darkbackground.png` | iOS 夜间系统外观暖纸色启动背景。 |
 
 ### 7.4 iOS 应用图标
 
@@ -351,6 +391,7 @@ StatefulShellRoute.indexedStack
 | --- | --- |
 | `tmp/design-qa/bookshelf-empty.png` | 空书架页面的真机/模拟器视觉验收截图。 |
 | `tmp/design-qa/file-picker.xml` | Android 文件选择器界面的 UI 层级导出，用于定位自动化或交互问题。 |
+| `tmp/design-qa/splash-screen.png` | Android 真机冷启动时的最终启动页验收截图。 |
 
 ### 9.2 需求 PDF 页面：`tmp/pdfs/`
 
@@ -380,6 +421,12 @@ StatefulShellRoute.indexedStack
 | `tmp/sample-books/雪中悍刀行.txt` | 《雪中悍刀行》的中文文件名导入测试副本。 |
 | `tmp/sample-books/moon.txt` | 《月亮与六便士》的 ASCII 文件名测试副本。 |
 | `tmp/sample-books/月亮与六便士.txt` | 《月亮与六便士》的中文文件名导入测试副本。 |
+
+### 9.4 图像生成中间件：`tmp/imagegen/`
+
+| 文件 | 作用 |
+| --- | --- |
+| `tmp/imagegen/splash_logo_chroma.png` | 启动页透明标识的绿色键控源图；最终去背资源为 `assets/splash_logo.png`。 |
 
 ## 十、开发工具与代理配置
 
@@ -422,6 +469,7 @@ docs: 更新项目结构说明
 - `GeneratedPluginRegistrant.*`、`.flutter-plugins-dependencies`、`Generated.xcconfig` 和 `flutter_export_environment.sh` 由 Flutter 工具维护。
 - 修改 `package.json` 中的 Node 工具依赖后，应运行 `npm install` 并提交更新后的 `package-lock.json`。
 - 克隆仓库后运行 `npm install` 会通过 `prepare` 脚本自动安装 Husky hooks。
+- 修改 `pubspec.yaml` 中的 `flutter_native_splash` 配置后，运行 `dart run flutter_native_splash:create` 重新生成 Android 和 iOS 启动资源，并确认 `NormalTheme` 背景仍为 `#F7F4EE`。
 - `android/local.properties` 含本机 SDK 路径，不应作为跨机器配置依据。
 - `tmp/` 中的资料可用于开发和验收，但运行时代码不得依赖这些文件。
 - 新增、删除或移动业务文件时，应同步更新本项目结构文档。

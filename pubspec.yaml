@@ -37,6 +37,7 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   drift_dev: 2.34.0
   build_runner: ^2.10.5
+  flutter_native_splash: 2.4.7
 
 flutter:
   uses-material-design: true
@@ -51,3 +52,22 @@ flutter:
           weight: 400
         - asset: assets/fonts/NotoSansCJKsc-Bold.otf
           weight: 700
+
+flutter_native_splash:
+  color: "#F7F4EE"
+  color_dark: "#F7F4EE"
+  image: assets/splash_logo.png
+  image_dark: assets/splash_logo.png
+  android: true
+  ios: true
+  web: false
+  android_gravity: center
+  ios_content_mode: center
+  fullscreen: false
+  android_12:
+    color: "#F7F4EE"
+    color_dark: "#F7F4EE"
+    image: assets/splash_logo.png
+    image_dark: assets/splash_logo.png
+    icon_background_color: "#F7F4EE"
+    icon_background_color_dark: "#F7F4EE"
