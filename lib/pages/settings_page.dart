@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../app/theme.dart';
 import '../models/reader_settings.dart';
 import '../providers/reader_settings_provider.dart';
-import '../widgets/app_bottom_navigation.dart';
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -123,7 +122,6 @@ class SettingsPage extends ConsumerWidget {
           ),
         ],
       ),
-      bottomNavigationBar: const AppBottomNavigation(currentIndex: 1),
     );
   }
 }

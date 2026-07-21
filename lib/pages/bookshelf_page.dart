@@ -6,7 +6,6 @@ import '../app/theme.dart';
 import '../models/book.dart';
 import '../providers/bookshelf_provider.dart';
 import '../services/file_import_service.dart';
-import '../widgets/app_bottom_navigation.dart';
 import '../widgets/book_item.dart';
 import '../widgets/empty_bookshelf.dart';
 
@@ -195,7 +194,6 @@ class _BookshelfPageState extends ConsumerState<BookshelfPage> {
               child: const Icon(Icons.add_rounded),
             )
           : null,
-      bottomNavigationBar: const AppBottomNavigation(currentIndex: 0),
     );
   }
 }

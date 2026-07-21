@@ -12,6 +12,7 @@ import 'package:novel_reader/pages/reader_page.dart';
 import 'package:novel_reader/providers/bookshelf_provider.dart';
 import 'package:novel_reader/providers/reader_engine_provider.dart';
 import 'package:novel_reader/reader/reader_engine.dart';
+import 'package:novel_reader/widgets/app_bottom_navigation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -39,7 +40,7 @@ void main() {
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light,
-          home: const BookshelfPage(),
+          home: const _BookshelfPreviewShell(),
         ),
       ),
     );
@@ -57,7 +58,7 @@ void main() {
     expect(gridDelegate.crossAxisCount, 3);
 
     await expectLater(
-      find.byType(Scaffold),
+      find.byKey(const ValueKey('bookshelf-preview-shell')),
       matchesGoldenFile('goldens/bookshelf-mobile.png'),
     );
   });
@@ -116,6 +117,26 @@ void main() {
       matchesGoldenFile('goldens/reader-mobile.png'),
     );
   });
+}
+
+class _BookshelfPreviewShell extends StatelessWidget {
+  const _BookshelfPreviewShell();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      key: const ValueKey('bookshelf-preview-shell'),
+      body: MediaQuery.removePadding(
+        context: context,
+        removeBottom: true,
+        child: const BookshelfPage(),
+      ),
+      bottomNavigationBar: AppBottomNavigation(
+        currentIndex: 0,
+        onSelected: (_) {},
+      ),
+    );
+  }
 }
 
 Book _book(
