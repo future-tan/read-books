@@ -81,24 +81,7 @@ class _BookshelfPageState extends ConsumerState<BookshelfPage> {
   Widget build(BuildContext context) {
     final booksAsync = ref.watch(bookshelfControllerProvider);
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('我的书架'),
-        actions: [
-          IconButton(
-            tooltip: '导入小说',
-            onPressed: _isImporting ? null : _importBook,
-            icon: _isImporting
-                ? const SizedBox.square(
-                    dimension: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.add_circle_outline_rounded),
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
       body: SafeArea(
-        top: false,
         child: booksAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (error, stackTrace) => _LoadError(
